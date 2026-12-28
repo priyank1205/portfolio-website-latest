@@ -1,4 +1,155 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Priyank Agarwal</title><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<style>@font-face{font-family:F;src:url(/assets/site/inter-tight.woff2) format("woff2");font-weight:400 700;font-display:swap}body{margin:0;padding:88px 24px;font:480 14.5px/1.45 F,system-ui,sans-serif;color:#171717;-webkit-font-smoothing:antialiased}h1{margin:0 0 20px;font-size:30px;line-height:1.17;font-weight:500;letter-spacing:-.024em}a{color:inherit;text-underline-offset:3px}</style></head>
-<body><h1>There’s nothing at this address.</h1><p><a href="/">Go to the home page</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 · Page not found | Priyank Agarwal</title>
+<link rel="icon" href="/assets/favicon.svg">
+<style>
+@font-face{font-family:F;src:url(/assets/site/inter-tight.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:N;src:url(/assets/site/newsreader-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{
+  --ink:#171717;--soft:#737373;--pad:24px;
+   --spb:linear(0.000,0.039,0.134,0.258,0.393,0.524,0.644,0.748,0.833,0.901,0.952,0.989,1.013,1.028,1.036,1.038,1.037,1.034,1.029,1.024,1.019,1.014,1.010,1.007,1.004,1.002,1.001,1.000,0.999,0.999,0.999,0.999,0.999,0.999,0.999,0.999,1.000,1.000,1.000,1.000,1.000);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 var(--pad);color:var(--ink);font:480 14.5px/1.45 F,system-ui,sans-serif;letter-spacing:-.002em;-webkit-font-smoothing:antialiased}
+header,nav{display:flex;align-items:center}
+header{height:60px;justify-content:space-between}
+nav{gap:22px}
+a,button{color:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid;outline-offset:6px;border-radius:6px}
+header a{padding:10px 0}
+header a:hover{color:var(--soft)}
+#sound{width:36px;height:40px;margin:0 -9px}
+#sound svg{width:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#sound[aria-pressed=false] svg{transform:scaleY(.13);stroke-width:8;opacity:.6}
+main{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);display:grid;place-content:center;justify-items:center;text-align:center;padding:56px 0 112px}
+.keys{display:flex;align-items:center;font-size:min(18vw,156px);gap:.064em;isolation:isolate;margin-bottom:.53em}
+.key{
+  display:block;position:relative;width:1em;height:.98em;border-radius:.15em;
+  background:linear-gradient(90deg,#cac9c6,#e2e1de 6%,#c4c2bd 18%,#bdbbb5 80%,#aaa9a6 96%,#c6c5c1);
+  box-shadow:inset 0 -1px 2px #0002,inset 0 2px 2px #fff9,0 1px 2px #18141140,0 .04em .045em -.012em #1d180f40,0 .14em .18em -.055em #35281d47,0 .32em .44em -.18em #4036294d;
+  transition:transform .5s var(--spb);user-select:none
+}
+.key::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#faf9f6,transparent 60%),linear-gradient(0deg,#9d9b972e,transparent 25%)}
+.face{
+  position:absolute;inset:.032em .064em .14em;border-radius:.109em;
+  background:linear-gradient(115deg,#fffefa,#f5f4ef 60%,#ebeae5);
+  box-shadow:inset 0 2px 2px white,inset 0 -1px 2px #fff9,0 1px 2px #211a122b;
+  display:grid;place-items:center;transition:translate .4s var(--spb)
+}
+.face span{font-size:.56em;line-height:1;font-weight:480;letter-spacing:-.04em;padding-right:.04em;color:#292927;text-shadow:0 1px white}
+.key:first-child{rotate:-6deg;translate:-.02em .02em}
+.key:nth-child(2){rotate:4deg;translate:0 -.09em}
+.key:nth-child(3){rotate:-3deg;translate:0 .035em}
+.home{width:1.48em;rotate:5deg;translate:.07em -.04em;color:#2b1106;background:linear-gradient(90deg,#e44612,#ff6020 6%,#d93909 16%,#c93205 88%,#b12d02 97%,#e95016)}
+.home::before{background:linear-gradient(#ffad71,transparent 52%)}
+.home .face{display:flex;align-items:flex-end;justify-content:space-between;padding:.125em;background:linear-gradient(135deg,#ff803e,#ff5416 65%,#f84a0d);box-shadow:inset 0 2px 2px #ffbd8b,inset 0 -1px 2px #ff9e67,0 1px 2px #9a290a99}
+.home small{font-size:.167em;letter-spacing:-.025em;line-height:1}
+.home svg{width:.26em;align-self:flex-start;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.key:hover{transform:translateY(-.04em) rotate(-2deg)}}
+.key:is(:active,.down){transform:translateY(.025em);transition-duration:.08s}
+.key:is(:active,.down) .face{translate:0 .075em;transition-duration:.08s}
+h1{margin:0;font-size:clamp(33px,3.7vw,54px);line-height:1.12;font-weight:500;letter-spacing:-.038em}
+em{font:italic 400 1.06em N,Georgia,serif;letter-spacing:-.03em}
+p{margin:12px 0 0;color:var(--soft);font-size:16px;text-wrap:balance}
+@media(max-width:760px){
+  :root{--pad:18px}
+  header{height:56px}nav{gap:18px}
+  .keys{margin-bottom:52px}
+  .home small{font-size:max(14px,.167em)}
+  p{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.key,.face{transition:none!important;transform:none!important}.key:is(:active,.down) .face{translate:none;filter:brightness(.92)}}
+</style>
+<noscript><style>button.key{pointer-events:none}p a{text-decoration:underline}</style></noscript>
+</head>
+<body>
+<header>
+  <a href="/">Priyank Agarwal</a>
+  <nav aria-label="Main">
+    <a href="/#work">Work</a>
+    <!--email_off--><a href="mailto:hello@priyank.design">Email</a><!--/email_off-->
+    <button id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 7C2.5 7 2.5 3 4 3S5.5 11 7 11 8.5 1 10 1 11.5 12 13 12 15.5 7 17 7"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="keys" role="group" aria-label="404 keyboard">
+    <button class="key" aria-label="4, play C"><span class="face"><span>4</span></span></button>
+    <button class="key" aria-label="0, play E"><span class="face"><span>0</span></span></button>
+    <button class="key" aria-label="4, play G"><span class="face"><span>4</span></span></button>
+    <a class="key home" href="/" aria-keyshortcuts="Enter"><span class="face"><small>Home</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v11H3m6-6-6 6 6 6"/></svg></span></a>
+  </div>
+  <h1>This page is <em>lost.</em></h1>
+  <p><a href="/">Go back home</a></p>
+</main>
+<script>
+const keys = [...document.querySelectorAll('button.key')]
+const sound = document.querySelector('#sound')
+const hint = document.querySelector('p')
+const touch = matchMedia('(pointer:coarse)').matches
+let enabled = true, context, worker, nextFour = 0
+try { enabled = localStorage.getItem('q-sound') !== 'off' } catch {}
+function update() {
+  sound.setAttribute('aria-pressed', String(enabled))
+  hint.textContent = (enabled ? 'Play the numbers or ' : '') +
+    (touch ? 'tap Home.' : 'press Enter to go home.')
+  hint.textContent = hint.textContent[0].toUpperCase() + hint.textContent.slice(1)
+}
+sound.onclick = event => {
+  if (event.detail) sound.blur()
+  enabled = !enabled
+  try { localStorage.setItem('q-sound', enabled ? 'on' : 'off') } catch {}
+  update()
+}
+
+// Use the portfolio piano. Render each note once, off the main thread.
+const notes = []
+function play(i) {
+  if (!enabled) return
+  context ??= new AudioContext()
+  if (context.state === 'suspended') context.resume()
+  if (!worker) {
+    worker = new Worker('/assets/site/synth.js')
+    worker.onmessage = ({data:{k,o}}) => {
+      const buffer = context.createBuffer(1, o.length, 48000)
+      buffer.copyToChannel(o, 0)
+      notes[k] = buffer
+      play(k)
+    }
+  }
+  if (!notes[i]) {
+    worker.postMessage({k:i, fn:'piano', a:[48000, [261.63,329.63,392][i], 1700]})
+    return
+  }
+  const source = context.createBufferSource()
+  source.buffer = notes[i]
+  const gain = context.createGain()
+  gain.gain.value = .4
+  source.connect(gain).connect(context.destination)
+  source.start()
+}
+keys.forEach((key,i) => {
+  let timer
+  key.onclick = event => {
+    if (event.detail) key.blur()
+    key.classList.add('down')
+    clearTimeout(timer)
+    timer = setTimeout(() => key.classList.remove('down'), 130)
+    play(i)
+  }
+})
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.defaultPrevented) return
+  if (e.key === 'Enter' && e.target === document.body) document.querySelector('.home').click()
+  if (e.key === '0') keys[1].click()
+  if (e.key === '4') { keys[nextFour].click(); nextFour = 2 - nextFour }
+})
+sound.hidden = false
+update()
+</script>
+</body>
+</html>
