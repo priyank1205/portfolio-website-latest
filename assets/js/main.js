@@ -1099,7 +1099,7 @@ function scrambleText(el, dur = 800) {
 
   const ACTIONS = [
     { ico: "→", label: "Go to work", act: () => (location.href = sec("#work")) },
-    { ico: "→", label: "Go to about", act: () => (location.href = root + "about.html") },
+    { ico: "→", label: "Go to about", act: () => (location.href = root + "index.html#about") },
     { ico: "→", label: "Go to contact", act: () => (location.href = sec("#contact")) },
     { ico: "@", label: "Copy email", kbd: "C", act: () => copyEmail(), sfx: false },
     { ico: "✉", label: "Email me", act: () => (location.href = "mailto:" + EMAIL) },

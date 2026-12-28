@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+if (location.pathname === '/projects/khiladipro-redesign.html') {
+  location.replace('/projects/khiladipro.html' + location.search + location.hash);
+} else if (location.pathname === '/about.html') {
+  location.replace('/' + location.search + '#about');
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>404 · Page not found | Priyank Agarwal</title>

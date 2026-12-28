@@ -31,4 +31,4 @@ python3 -m http.server 4173
 
 The home page needs one HTML file, two fonts, one script and the pictures near the top of the screen. Case studies, the About games and the sound engine load once the page is quiet. Pictures inside a case study load as you scroll towards them.
 
-`projects/mega-poker-full.html` is the earlier, longer Mega Poker page. `about.html` and `projects/khiladipro-redesign.html` only forward old links.
+`projects/mega-poker-full.html` is the earlier, longer Mega Poker page. On GitHub Pages, `404.html` forwards old About and KhiladiPro redesign links with JavaScript.
