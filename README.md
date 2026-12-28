@@ -1,47 +1,31 @@
-# Priyank Agarwal — Portfolio Website
+# Priyank Agarwal, portfolio
 
-Live at https://priyank1205.github.io/portfolio-website-latest/
+Live at https://priyank.design (GitHub Pages, from the `master` branch).
 
-Static portfolio site generated from the public Notion portfolio
-(https://priyank1205.notion.site/Priyank-Agarwal-367ded138bca807abce1e3a94ad95822).
+Plain HTML, CSS and JavaScript with no dependencies.
 
-No build step, no dependencies — plain HTML/CSS/JS. Deploy the folder as-is to
-Netlify, Vercel, GitHub Pages, or any static host.
+## Change something
 
-Dark, minimal design (Inter + JetBrains Mono). Interactions: press `C` anywhere
-to copy the email (with toast), cursor-spotlight on project cards, magnetic
-buttons, staggered scroll reveals (IntersectionObserver + scroll fallback),
-company marquee, image lightbox, live IST clock in the footer. No scrolljacking.
+1. Edit the files in `src/`.
+   - `src/js/data.js`: project names, years, one-line summaries and the product films
+   - `src/js/study.js`: the case studies
+   - `src/js/about.js`: the rabbit hole and the four small games
+   - `src/body.html`: the home page text
+   - `src/css/`: styles
+2. Run `node src/build.mjs`. It writes `index.html`, the case study pages in `projects/`, and the scripts in `assets/site/`.
+3. Commit both the source and the built files, then push to `master`.
 
-When editing CSS/JS, bump the `?v=N` query on the asset references in the HTML
-files so browsers pick up the new version.
+Pictures live in `assets/site/img/` as WebP. The build reads their sizes, so nothing jumps while a page loads.
 
-## Run locally
+## Look at it locally
 
 ```sh
 python3 -m http.server 4173
 # open http://localhost:4173
 ```
 
-## Structure
+## What loads when
 
-```
-index.html                        Home: hero, projects, hobby, testimonials, contact
-projects/
-  khiladipro.html                 Khiladipro — website & mobile app (2024–2025)
-  sedp-dashboard.html             Ashoka Univ. — SEDP dashboard redesign (2023–2024)
-  mega-poker.html                 Mega Poker — app flows redesign (2024)
-  getmega.html                    Getmega mobile app (2019–2021)
-  ecometer-agrimarket.html        Ashoka Univ. — Ecometer & Agrimarket (2022–2023)
-assets/
-  css/style.css                   Single shared stylesheet (design tokens in :root)
-  js/main.js                      Lightbox, scroll reveal, copy-email
-  images/<project>/               All images downloaded from Notion (optimized)
-  favicon.svg
-```
+The home page needs one HTML file, two fonts, one script and the pictures near the top of the screen. Case studies, the About games and the sound engine load once the page is quiet. Pictures inside a case study load as you scroll towards them.
 
-## External links
-
-- LinkedIn: https://www.linkedin.com/in/priyank1205/
-- Resume: Google Drive (linked from the hero "Resume" button)
-- YouTube Timestamped Summary repo: https://github.com/priyank1205/yt-transcript-ext
+`projects/mega-poker-full.html` is the earlier, longer Mega Poker page. `about.html` and `projects/khiladipro-redesign.html` only forward old links.
