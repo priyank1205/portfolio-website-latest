@@ -11,9 +11,12 @@ Plain HTML, CSS and JavaScript with no dependencies.
    - `src/js/study.js`: the case studies
    - `src/js/about.js`: the rabbit hole and the four small games
    - `src/body.html`: the home page text
-   - `src/css/`: styles
+   - `src/css/tokens.css`: every colour, size, shadow and movement
+   - `src/css/`: the rest of the styles
 2. Run `node src/build.mjs`. It writes `index.html`, the case study pages in `projects/`, and the scripts in `assets/site/`.
 3. Commit both the source and the built files, then push to `master`.
+
+How the design works, and how to add a case study, is in `src/DESIGN.md`. Open `src/styles.html` to see the tokens.
 
 Pictures live in `assets/site/img/` as WebP. The build reads their sizes, so nothing jumps while a page loads.
 

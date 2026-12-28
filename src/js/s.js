@@ -28,7 +28,7 @@ const notes=()=>{const a=[];return{a,add(el,x,y,v,c){const r=el.getBoundingClien
 const melt=()=>{const m=document.createElement('div');m.className='melt';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i><i></i><i></i>';$('#page').append(m)};
 /* light behind a product: a soft pool that drifts, and never reacts to the pointer */
 const SD={kp:[1,1],sedp:[4,-1],mp:[7,1],gm:[11,-1],ag:[15,1]};
-function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1];
- Light.add(c,()=>({fields:[{pal:id,x:.5,y,w,h,a:rest,seed,sg}],mx:.5,my:.5,push:0}),k);return c}
+function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,x=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1];
+ Light.add(c,()=>({fields:[{pal:id,x,y,w,h,a:rest,seed,sg}],mx:.5,my:.5,push:0}),k);return c}
 let lead;document.addEventListener('q-paint',e=>{if(lead)Light.drop(lead);const p=$('.pl.lead');lead=glow(p,e.detail,{rest:.95,w:.52,h:.6})});document.addEventListener('q-shut',()=>{if(lead)Light.drop(lead);lead=null});
 return{glow,uke,orbit,SEQ,OPEN,notes,hue,melt}})();
