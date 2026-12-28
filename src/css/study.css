@@ -124,3 +124,13 @@
 .cs .flip:has(.hdl){aspect-ratio:auto;height:auto;padding:26px 14px 20px;gap:var(--s-4)}.flip:has(.hdl) .fr2{width:100%}
 .md3{margin-bottom:36px}.md3 p{grid-template-columns:1fr;font-size:var(--t-text);padding:14px 0}.md3 p:first-child{display:none}.mba p:not(:first-child) span:not(:first-child){display:grid;grid-template-columns:58px 1fr}.mba p span:nth-child(2)::before{content:"Before"}.mba p span:nth-child(3)::before{content:"After"}.mba span::before{color:var(--soft)}
 .lng{margin-top:56px}.pg0{padding-bottom:76px}.nxt{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;height:600px;padding-top:52px}.nx0{align-self:start;gap:10px;font-size:15px}.nx1{font-size:29px}.nxt .t>.o{margin-top:40px}.nxt .film.ph{width:210px}.nxt .film.wn{width:135%}.st>.melt{--mh:76px}}
+
+.st .top a{padding:10px 0;color:inherit}
+.app-next{color:inherit;text-decoration:none}
+.app-next .t .o img{width:85%;height:auto;border-radius:var(--r-l);box-shadow:var(--sh-object)}
+.app-next :is([data-id=yt],[data-id=atlas]) .o img{width:100%;box-shadow:none}
+.app-next [data-id=piano] .o img{width:72%;border-radius:5%}
+.app-next [data-id=body] .o img{width:62%;border-radius:5% / 4.3%}
+.app-next [data-id=etymo] .o img{width:58%;border-radius:4%}
+.app-next :is([data-id=wiz],[data-id=port]) .o img{width:58%}
+.cs a.lk1{color:var(--ink);text-decoration:underline;text-underline-offset:3px}

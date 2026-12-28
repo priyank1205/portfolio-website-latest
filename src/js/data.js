@@ -31,17 +31,31 @@ const W=[
 {id:'gm',name:'Getmega',year:'2019 to 2021',role:'Second designer, full time',kind:'Games',title:'Designing how a game begins, twice',dek:'Two years inside a real-money gaming app, while its business model changed twice.',u:'getmega',color:'#2a37b8'},
 {id:'ag',name:'Ecometer and Agrimarket',year:'2022 to 2023',role:'Sole designer',kind:'Public data',title:'A price and its history, side by side',dek:'Two economic dashboards for CEDA. They led to the third.',u:'ecometer-agrimarket',color:'#a8323a'}];
 W.forEach(w=>w.plat={kp:'Mobile app and web',sedp:'Web',mp:'Mobile app',gm:'Mobile app',ag:'Web'}[w.id]);
-const B=[['chords','AnyChords','A song in, a playable chord chart out','Web app',G+'anychord'],['history','A History of Computers','Seven eras in 32 hands-on exhibits','Web'],['yt','YouTube Summary','Timestamps that take you to the right part','Chrome extension',G+'youtube-timestamped-summary'],['piano','Learn Piano','Listens to my Casio while I practise','Web app',G+'learn-piano'],['energy','TerraEnergy','From an energy headline to the routes it hits','Web','https://priyank1205.github.io/terraenergy/'],['etymo','Etymo','Illustrated histories of ordinary words','Web app'],['port','PortWatch','Finds what’s hogging a port','Mac app'],['tank','Think Tank','One question, several AI models, a plan first','Web app'],['orbit','Orbit','A daily gravity puzzle, five tries','Web game'],['body','The Living Body','Follow one breath to a cell','Web']].map(([id,name,line,kind,url])=>({id,name,line,kind,url}));
+// The order here also determines Next within the personal projects.
+const apps=[
+ ['yt','youtube-summary','YouTube Summary','Chrome extension','Read the video before you watch it','A table of contents made from YouTube captions. Jump straight to a moment in the video.'],
+ ['atlas','first-principles','The Atlases','Web app','Eleven fields, rebuilt from first principles','Explore how ideas build on each other across eleven fields, one map at a time.'],
+ ['chords','anychords','AnyChords','Web app','Paste a song, then play along','A chord chart that follows a song for ukulele, guitar or piano.'],
+ ['piano','learn-piano','Learn Piano','Web app','From middle C to a recital','Learn Piano is a tutor I built for my Casio. Play the keys, explore nine stages and try a lesson from Für Elise.'],
+ ['port','portwatch','PortWatch','Mac app','Finds what’s hogging a port','Find the project behind a local port conflict from the Mac menu bar.'],
+ ['wiz','wizbar','WizBar','Mac app','Controls WiZ lights from the menu bar','Adjust the brightness and colour of WiZ bulbs over local Wi-Fi.'],
+ ['tank','think-tank','Think Tank','Web app','An answer you can play with','Think Tank brings AI models together to examine a question. Explore a recorded investigation into upside-down flight.'],
+ ['body','the-living-body','The Living Body','Web app','Follow one breath to a cell','Explore The Living Body, a 3D anatomy atlas that follows a breath from the lungs to a cell and shows how the body responds to a walk.'],
+ ['etymo','etymo','Etymo','Web app','How sugar got its name','Etymo is an illustrated dictionary. Follow a word across languages, see what changed at each step and find the sources behind it.']
+].map(([id,u,name,kind,title,dek])=>({id,u,name,kind,title,line:title,dek,art:'app-'+id}));
+const B=[...apps,
+ {id:'history',name:'A History of Computers',line:'Seven eras in 32 hands-on exhibits',kind:'Web',url:'https://priyank1205.github.io/a-history-of-computers/'},
+ {id:'energy',name:'TerraEnergy',line:'From an energy headline to the routes it hits',kind:'Web',url:'https://priyank1205.github.io/terraenergy/'}];
 const JOBS=[['2021 to now','Freelance product designer','Khiladipro, CEDA, Mega Poker'],['2019 to 2021','Product designer','Getmega'],['2018 to 2019','UX designer','Medlife'],['2017','During college','Pakit'],['2014 to 2018','Bachelor of Design','IIT Guwahati']];
 /* ---------- home page markup, written once by the build ---------- */
 const words=(h,n=0)=>h.replace(/<br>|<em[^>]*>.*?<\/em>|[^<\s]+/g,x=>x==='<br>'?x:x.startsWith('<em')?x.replace(/>([^<]*)</,(_,t)=>'>'+t.replace(/\S+/g,w=>'<span class="wd" style="--w:'+n+++'">'+w+'</span>')+'<'):'<span class="wd" style="--w:'+n+++'">'+x+'</span>');
 const card=(w,i)=>'<a class="it" data-r style="--i:'+i%2+'" data-study="'+w.id+'" href="'+L+w.u+'.html"><span class="t" data-id="'+w.id+'"><span class="o">'+film(w.id,'',i?i<2?'':'loading="lazy"':'fetchpriority="high"')+'</span></span><span class="cp"><span class="roll"><span>'+w.name+'<i class="pf">'+w.plat+'</i></span><span aria-hidden="true">'+w.title+'</span></span><span class="s">'+w.year+'</span></span></a>';
 const work=()=>{const k=W.map(card);k.splice(3,0,'<div class="it" data-r style="--i:1"><div class="t" id="uk"><canvas class="gl" aria-hidden="true"></canvas><div class="o"><div id="u" class="ukw" data-mute>'+now('uke','uka','loading="lazy"')+'</div></div></div><p class="cp"><span class="roll"><span>Ukulele</span><span aria-hidden="true">Not a project. Go on, strum it</span></span><span class="s" id="cn">C</span></p></div>');return k.join('')};
-const O=['history','chords','yt','piano','port','orbit','energy','body','etymo','tank'],P={history:1,etymo:1};
+const O=B.map(b=>b.id),P={history:1};
 const arrow='<svg class="go" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 8 8 1M2.5 1H8v5.5"/></svg>';
-const things=()=>O.map((id,i)=>{const b=B.find(x=>x.id===id),a=b.url?'a':'div';
-  return'<'+a+' class="ti" data-id="'+id+'" data-h data-r style="--i:'+(i<2?i:(i-2)%4)+'"'+(b.url?' href="'+b.url+'" target="_blank" rel="noopener"':'')+'><span class="t"><span class="o"><span class="ob ob-'+id+(P[id]?' pp':' cd0')+'">'+(id==='orbit'?'<canvas data-mid aria-hidden="true"></canvas>':now('o-'+id,'','loading="lazy"'))+'</span></span></span><span class="tc"><b>'+b.name+'<i class="pf">'+b.kind+'</i>'+(b.url?arrow:'')+'</b><span class="s">'+b.line+'</span></span></'+a+'>'}).join('');
+const things=()=>B.map((b,i)=>{const id=b.id,a=b.u||b.url?'a':'div';
+  return'<'+a+' class="ti" data-id="'+id+'" data-h data-r style="--i:'+(i<2?i:(i-2)%3)+'"'+(b.u?' href="'+L+b.u+'.html"':b.url?' href="'+b.url+'" target="_blank" rel="noopener"':'')+'><span class="t"><span class="o"><span class="ob ob-'+id+(P[id]?' pp':' cd0')+'">'+now(b.art||'o-'+id,'','loading="lazy"')+'</span></span></span><span class="tc"><b>'+b.name+'<i class="pf">'+b.kind+'</i>'+(b.url?arrow:'')+'</b><span class="s">'+b.line+'</span></span></'+a+'>'}).join('');
 const OG={Khiladipro:'kp',CEDA:'sedp','Mega Poker':'mp',Getmega:'gm'},org=t=>t.split(', ').map(x=>OG[x]?'<a data-study="'+OG[x]+'" href="'+L+W.find(w=>w.id===OG[x]).u+'.html">'+x+'</a>':x).join(', ');
 const jobs=()=>JOBS.map(j=>'<li><span class="s">'+j[0]+'</span><span>'+j[1]+'<span class="s">, '+org(j[2])+'</span></span></li>').join('');
-return{MAIL,L,LINKS,Z,url,src,im,now,F,film,W,O,words,work,things,jobs}})();
+return{MAIL,L,LINKS,Z,url,src,im,now,F,film,W,apps,O,words,work,things,jobs}})();
 if(typeof module!=='undefined')module.exports=Data;

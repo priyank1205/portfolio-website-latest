@@ -7,7 +7,7 @@ body{font-family:F,FF,system-ui,sans-serif;font-size:var(--t-ui);font-weight:480
 header{display:flex;justify-content:space-between;align-items:center;height:60px}nav{display:flex;gap:22px;align-items:center}header a,header button:not(.snd){padding:10px 0;transition:color var(--d-1)}
 .hero{padding:64px 0 52px}h1,.h2,.under h2{font-size:var(--t-h);line-height:1.17;font-weight:500;letter-spacing:-.024em;text-wrap:balance}h1{max-width:17.4em}
 .now{display:flex;align-items:center;gap:var(--s-2);margin-top:20px}.ck{width:15px;height:15px;border-radius:50%;border:1.3px solid;position:relative}.ck i{position:absolute;left:calc(50% - .6px);bottom:50%;width:1.2px;background:currentColor;transform-origin:50% 100%;border-radius:2px}.ck i:nth-child(1){height:3.4px}.ck i:nth-child(2){height:5px}
-.bar{position:sticky;top:0;z-index:15;display:flex;justify-content:space-between;align-items:center;height:56px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);background:linear-gradient(var(--bg) 66%,transparent)}
+#sheet .bar{position:sticky;top:0;z-index:15;display:flex;justify-content:space-between;align-items:center;height:56px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);background:linear-gradient(var(--bg) 66%,transparent)}
 .tabs{position:relative;display:flex;margin-left:-12px}.tabs a{position:relative;padding:8px 12px;color:var(--soft);transition:color var(--d-2)}.tabs a[aria-current]{color:var(--ink)}.tabs sup{font-size:10px;margin-left:3px;opacity:.6;vertical-align:4px;line-height:0;font-variant-numeric:tabular-nums}
 .tabs .g{position:absolute;left:0;top:0;height:100%;width:0;background:#f1f1f1;border-radius:9px;transition:transform var(--d-4) var(--sp),width var(--d-4) var(--sp)}
 

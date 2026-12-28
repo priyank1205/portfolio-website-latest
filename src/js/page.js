@@ -1,7 +1,7 @@
 /* The home page. Everything below the first screen, and every case study, waits its turn. */
 (()=>{const{$,$$,W,fine,calm}=Q,v=$('#v'),root=document.documentElement,rs=root.dataset;
 const load=u=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n)});
-Q.opts({tile:id=>$('#v [data-study='+id+'] .t'),kit:()=>Promise.all([load(rs.css),load(rs.more)])});
+Q.opts({tile:id=>$('#v [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
 $$('.t[data-id]',v).forEach(t=>{const d=/sedp|ag/.test(t.dataset.id);S.glow(t,t.dataset.id,{rest:.86,w:d?.58:.45,h:d?.62:.5})});
 if(fine)$$('.it',v).forEach(i=>{const r=$('.roll',i);i.onpointerenter=()=>r.classList.add('on');i.onpointerleave=()=>r.classList.remove('on')});
 const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h*30+t.m/2)+'deg)';i[1].style.transform='rotate('+t.m*6+'deg)'};ck();setInterval(ck,5000);

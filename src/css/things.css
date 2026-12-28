@@ -1,7 +1,7 @@
-/* My own things: the same card as the work above, one object on pale paper, two large and then eight small */
-.th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap-y) var(--gap-x)}
-.th .ti{display:block;min-width:0;color:inherit}
-.th .ti:nth-child(-n+2){grid-column:span 2}
+/* My own things: the same card as the work above, one object on pale paper, two featured, then three across */
+.th{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap-y) var(--gap-x)}
+.th .ti{grid-column:span 2;display:block;min-width:0;color:inherit}
+.th .ti:nth-child(-n+2){grid-column:span 3}
 .th .t{aspect-ratio:1/1.02}
 .th .ti:nth-child(-n+2) .t{aspect-ratio:4/3}
 .th .ob{display:block;position:relative}
@@ -10,15 +10,14 @@
 .th .cd0{border-radius:var(--rr,12px);overflow:hidden;box-shadow:var(--sh-object)}
 .ob-history{width:58%}
 .ob-chords{width:74%}
-.ob-yt{width:56%}
+.th .ob-yt,.th .ob-atlas{width:100%;box-shadow:none;border-radius:0}
+.ob-wiz{width:48%;--rr:4% / 2.7%}
 .ob-port{width:59%;--rr:8.8%/7.4%}
-.ob-piano{width:74%}
-.ob-orbit{width:70%;--rr:50%;aspect-ratio:1;background:radial-gradient(circle at 50% 50%,#141a3c,#070a1a 72%)}
-.th .ob-orbit canvas{height:100%}
+.ob-piano{width:72%;--rr:5%}
 .ob-energy{width:80%}
-.ob-etymo{width:80%}
-.ob-body{width:29.5%;--rr:14px}
-.ob-tank{width:80%;--rr:10px}
+.ob-etymo{width:59%;--rr:4%}
+.ob-body{width:63%;--rr:5% / 4.3%}
+.ob-tank{width:78%;--rr:5% / 6%}
 .th .tc{display:block;margin-top:11px;line-height:1.42}
 .th .tc b{font-weight:inherit;display:block}
 .th .tc .s{display:block;text-wrap:pretty}
@@ -31,21 +30,24 @@
 .th .ti:focus-visible .go{opacity:1;translate:0 0}
 @media (max-width:1020px) and (min-width:761px){
 .th{grid-template-columns:repeat(2,minmax(0,1fr))}
-.th .ti:nth-child(-n+2){grid-column:auto}
+.th .ti,.th .ti:nth-child(-n+2){grid-column:auto}
 .th .t,.th .ti:nth-child(-n+2) .t{aspect-ratio:4/3}
-.ob-body{width:21%}
-.ob-yt,.ob-port{width:42%}
-.ob-orbit{width:54%}
-.ob-piano,.ob-energy,.ob-tank,.ob-etymo{width:66%}
+.ob-body{width:46%}.ob-etymo{width:43%}
+.ob-port{width:42%}.ob-wiz{width:34%}
+.ob-piano{width:54%}
+.ob-energy,.ob-tank{width:66%}
 }
 @media (max-width:760px){
 .th{grid-template-columns:1fr 1fr;gap:24px 10px}
 .th .t{border-radius:15px;aspect-ratio:1/1.06}
-.th .ti:nth-child(-n+2) .t{aspect-ratio:1.1;border-radius:var(--r-card)}
-.th .ti:nth-child(-n+2) .ob{width:72%}
-.th .ti:nth-child(2) .ob{width:84%}
+.th .ti:nth-child(-n+2) .t{aspect-ratio:4/3;border-radius:var(--r-card)}
+.th .ti{grid-column:auto}.th .ti:nth-child(-n+2){grid-column:span 2}.th .ti:nth-child(-n+2) .ob{width:100%}
 .th .tc{font-size:var(--t-note);margin-top:9px}
 .th .cd0{--rr:9px}
 .th .ob-port{--rr:8.8%/7.4%}
-.th .ob-orbit{--rr:50%}
+}
+@media(max-width:1020px){
+ .th .ti[data-id=tank]{grid-column:span 2}
+ .th .ti[data-id=tank] .t{aspect-ratio:2}
+ .th .ob-tank{width:44%}
 }

@@ -1,0 +1,69 @@
+The Living Body • thorax.glb
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+Current archive terms: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+The five lung lobes come from the 2009-02-09 STL release.
+BodyParts3D, Copyright© 2008 The Database Center for Life Science licensed by CC Attribution-Share Alike 2.1 Japan.
+The combined adapted mesh is distributed under CC Attribution-Share Alike 2.1 Japan.
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+Original release notice: https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20090209/README_e.html
+
+Additional License (2009 release)
+1. You must display this Additional License along with the Standard License when distributing any derivative work based on part of whole of the data from this database.
+2. When you conduct research by using this database, and describe the research results in an article or paper, you always need to cite this database, and specify the name and URL of this database in the article or paper.
+3.You need to contact the Licensor shown below to request a license for use of this database or any part thereof not licensed under the Standard License and the above Additional License.
+
+Research Organization of Information and Systems, Database Center for Life Science
+info [at] dbcls [dot] rois [dot] ac [dot] jp
+
+Changes: selected and grouped original elements, converted millimeters to meters, decimated selected surfaces, exported GLB. The app computes normals, applies illustrative colors and animates the thorax. manifest.json lists source identifiers.
+
+gray970.png
+Henry Vandyke Carter, Gray's Anatomy of the Human Body, 1918, plate 970.
+Public domain. https://commons.wikimedia.org/wiki/File:Gray970.png
+Original PNG. Color treatment and scaling are applied at display time.
+
+walking.glb
+BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan.
+Ten bilateral thigh and calf surfaces adapted from the 2011-09-15 BodyParts3D 3.0 reduced OBJ release. Changes include selection, decimation, millimeter-to-meter conversion, glTF coordinate conversion and illustrative display materials. The adapted walking.glb is distributed under CC Attribution-Share Alike 2.1 Japan.
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+walking-manifest.json
+Muscle identifiers and source elements accompany the adapted surfaces. The flow path consists of approximate cross-section centroids derived from BodyParts3D 4.0 PART-OF element FJ1932. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+digestive.glb
+BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan. Derived from the 2011-09-15 3.0 reduced OBJ release. Selected nine digestive organ surfaces, converted millimeters to meters, decimated, exported to Y-up glTF and applied illustrative display colors. The adapted GLB is distributed under CC BY-SA 2.1 Japan.
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+Element IDs and triangle counts: digestive-manifest.json
+
+nervous.glb, urinary.glb, endocrine.glb, vessels.glb and bones.glb
+BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International.
+Extracted selected elements from BodyParts3D 4.0 PART-OF OBJ archives. Elements were grouped or partitioned by anatomical concept, scaled from millimeters to meters, decimated and exported as Y-up glTF. The manifest records upstream identifiers and the selected representative surface extents.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+muscular.glb, lymphatic.glb and reproductive.glb
+BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan.
+Adapted from the 2011-09-15 3.0 reduced OBJ release. Selected registered surfaces, scaled millimeters to meters, reduced faces and exported as Y-up glTF. These derived packs are distributed under CC BY-SA 2.1 Japan. Keep attribution and license with the packs.
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+Exact source elements: systems-manifest.json.
+
+Explore motion and flow highlights
+BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International.
+Vessel paths are approximate centerlines sampled and adjusted from BodyParts3D 4.0 PART-OF surfaces. The viewer interpolates them and adds illustrative highlights. See manifest.json for FMA3734 and systems-manifest.json for FMA4720, FMA10951, FMA66363, FMA66364, FMA70249 and FMA70250.
+https://creativecommons.org/licenses/by/4.0/
+The chest and heart surfaces are deformed for illustration at display time. The combined thorax and lung surfaces retain the 2009 release and CC BY-SA 2.1 Japan terms above.
+
+extension.glb • selected liver vessels
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt
+Selected 21 elements from the BodyParts3D 4.0 PART-OF reduced OBJ release. Grouped partial representations of FMA50735, FMA14338 and FMA14772, converted millimetres to metres and changed axes for Y-up glTF. The viewer computes normals and adds illustrative colors. See extension-manifest.json for element IDs, hashes, landmarks and bounds.

@@ -30,4 +30,4 @@ on:(sr)=>{const a=struck(sr,16,[[1400,.8,1.7],[2700,1,1.1],[420,.4,3]],[.7,.5,50
 off:(sr)=>{const a=struck(sr,14,[[2100,.8,1.4],[3500,1,.9]],[.5,.4,6000]),b=struck(sr,20,[[1150,1,2],[2300,.7,1.1],[360,.5,3.5]],[.6,.5,4200]),g=sr*.03|0,o=new Float32Array(g+b.length);o.set(a);for(let i=0;i<b.length;i++)o[g+i]+=b[i];return norm(o,.2)},
 open:(sr)=>air(sr,260,420,1500,.045),close:(sr)=>air(sr,210,1300,380,.035)};
 return{UI,uke,piano,room}})();
-onmessage=e=>{const{k,fn,a}=e.data,o=fn.split('.').reduce((x,p)=>x[p],Synth)(...a);postMessage({k,o},[o.buffer])};
+if(typeof document==="undefined")onmessage=e=>{const{k,fn,a}=e.data,o=fn.split('.').reduce((x,p)=>x[p],Synth)(...a);postMessage({k,o},[o.buffer])};

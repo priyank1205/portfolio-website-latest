@@ -8,7 +8,8 @@ Plain HTML, CSS and JavaScript with no dependencies.
 
 1. Edit the files in `src/`.
    - `src/js/data.js`: project names, years, one-line summaries and the product films
-   - `src/js/study.js`: the case studies
+   - `src/js/study.js`: the shared case study layout and client work
+   - `src/apps/`: individual demos and styles for My own things. The `apps` list in `src/js/data.js` sets their grid and Next order. PortWatch and WizBar share the utility files.
    - `src/js/about.js`: the rabbit hole and the four small games
    - `src/body.html`: the home page text
    - `src/css/tokens.css`: every colour, size, shadow and movement

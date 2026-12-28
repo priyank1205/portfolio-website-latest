@@ -1,4 +1,4 @@
-/* The pieces all three pages share: a ukulele, a small gravity toy, and colour for each note. */
+/* The pieces all three pages share: a ukulele, and colour for each note. */
 const S=(()=>{const{$,$$,snd,NOTE,calm,fine}=Q;
 const HUE=['#f0673a','#f7a08a','#ffb27d','#f6c65a','#c9d36a','#7fd9bf','#58b7d8','#5b7cf0','#8f7bf2','#c77be0','#e2559a','#e2445a'].map(Light.lin);
 const hue=n=>HUE[((n%12)+12)%12];
@@ -15,20 +15,12 @@ function uke(el,o={}){el.classList.add('ukw');el.setAttribute('data-mute','');el
  const strum=quiet=>[0,1,2,3].forEach(i=>setTimeout(()=>pl(i,860,.4,quiet),i*(quiet?70:36)));
  new IntersectionObserver(([e],ob)=>{if(!e.isIntersecting)return;snd.warm([...new Set(SEQ.flatMap(s=>s[1].map((f,i)=>NOTE(OPEN[i]+f))))],'uke');if(!el._hi&&!calm){el._hi=1;setTimeout(()=>strum(true),500)}},{threshold:.45}).observe(el);
  return{strum:()=>strum(),set(n){c=SEQ.findIndex(s=>s[0]===n);hit.clear()},chords:SEQ.map(s=>s[0])}}
-// a tiny gravity toy: two planets hold a comet that speeds up as it falls
-function orbit(c){const x=c.getContext('2d');let w,h,see=0,raf=0,tr=[],p,v,k;const fit=()=>{const r=c.getBoundingClientRect();k=Math.min(2,devicePixelRatio||1);w=r.width;h=r.height;c.width=w*k;c.height=h*k;p={x:.5,y:0};v={x:0,y:1.02};tr=[]};
- const step=()=>{for(let i=0;i<4;i++){const r=Math.hypot(p.x,p.y),g=-.6/(r*r*r);v.x+=g*p.x*.004;v.y+=g*p.y*.004;p.x+=v.x*.004;p.y+=v.y*.004}tr.push([p.x,p.y]);if(tr.length>150)tr.shift()};
- const mid=c.hasAttribute('data-mid');const dr=t=>{const cx=w*(mid?.5:.56),cy=h*(mid?.5:.62),R=Math.min(w,h)*(mid?.44:.62);x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.lineWidth=1;[.36,.62,.92].forEach((r,i)=>{x.strokeStyle='rgba(150,175,230,'+(.2-.04*i)+')';x.beginPath();x.arc(cx,cy,R*r,0,7);x.stroke()});
-  const gl=x.createRadialGradient(cx,cy,0,cx,cy,22);gl.addColorStop(0,'#fff3d6');gl.addColorStop(.18,'#ffc36b');gl.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=gl;x.beginPath();x.arc(cx,cy,22,0,7);x.fill();
-  [[.36,.0005,2.6,'#d8c9b4',1],[.62,.00028,3.6,'#e07b52',3.4]].forEach(q=>{const a=t*q[1]+q[4];x.fillStyle=q[3];x.beginPath();x.arc(cx+Math.cos(a)*R*q[0],cy+Math.sin(a)*R*q[0],q[2],0,7);x.fill()});
-  for(let i=1;i<tr.length;i++){x.strokeStyle='rgba(103,232,205,'+Math.pow(i/tr.length,2)*.9+')';x.lineWidth=1.6;x.beginPath();x.moveTo(cx+tr[i-1][0]*R,cy+tr[i-1][1]*R);x.lineTo(cx+tr[i][0]*R,cy+tr[i][1]*R);x.stroke()}x.fillStyle='#dffcf4';x.beginPath();x.arc(cx+p.x*R,cy+p.y*R,2.6,0,7);x.fill()};
- const loop=t=>{if(!Q.open){step();dr(t)}raf=see&&!calm?requestAnimationFrame(loop):0};new IntersectionObserver(([e])=>{see=e.isIntersecting;if(see){if(!w)fit();if(!raf){if(calm)for(let i=0;i<140;i++)step();raf=requestAnimationFrame(loop)}}}).observe(c);addEventListener('resize',()=>{if(w)fit()})}
 /* notes become light: where they were played, in their own colour */
 const notes=()=>{const a=[];return{a,add(el,x,y,v,c){const r=el.getBoundingClientRect();a.push({x:(x-r.x)/r.width,y:(y-r.y)/r.height,t:performance.now(),v:Math.min(1,v*1.25),c});if(a.length>8)a.shift();Light.kick()}}};
 const melt=()=>{const m=document.createElement('div');m.className='melt';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i><i></i><i></i>';$('#page').append(m)};
 /* light behind a product: a soft pool that drifts, and never reacts to the pointer */
-const SD={kp:[1,1],sedp:[4,-1],mp:[7,1],gm:[11,-1],ag:[15,1]};
+const SD={tank:[18,-1],body:[22,1],etymo:[26,-1],yt:[2,-1],atlas:[5,1],chords:[8,-1],piano:[9,1],port:[12,-1],wiz:[14,1],kp:[1,1],sedp:[4,-1],mp:[7,1],gm:[11,-1],ag:[15,1]};
 function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,x=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1];
  Light.add(c,()=>({fields:[{pal:id,x,y,w,h,a:rest,seed,sg}],mx:.5,my:.5,push:0}),k);return c}
 let lead;document.addEventListener('q-paint',e=>{if(lead)Light.drop(lead);const p=$('.pl.lead');lead=glow(p,e.detail,{rest:.95,w:.52,h:.6})});document.addEventListener('q-shut',()=>{if(lead)Light.drop(lead);lead=null});
-return{glow,uke,orbit,SEQ,OPEN,notes,hue,melt}})();
+return{glow,uke,SEQ,OPEN,notes,hue,melt}})();

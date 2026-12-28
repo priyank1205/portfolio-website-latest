@@ -1,0 +1,41 @@
+.cs .pl.tt-stage,.cs .pl.tt-gallery{flex-direction:column;gap:var(--s-5);height:auto;min-height:0;aspect-ratio:auto;padding:clamp(36px,5vw,68px) 0}
+.tt-instrument{position:relative;width:min(76%,650px);background:#0c0c0e;color:white;overflow:hidden;border-radius:var(--r-card);box-shadow:var(--sh-object)}
+.tt-brand,.tt-dial{display:flex;align-items:center;gap:var(--s-2);padding:0 5%;height:62px;font-size:var(--t-text);font-weight:500}
+.tt-instrument canvas{display:block;width:100%;aspect-ratio:2;mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+.tt-dial{height:78px;gap:var(--s-4);font-size:var(--t-ui);font-variant-numeric:tabular-nums}
+.tt-dial input{appearance:none;min-width:0;flex:1;height:44px;margin:0;cursor:ew-resize;background:repeating-linear-gradient(90deg,#ffffff50 0 1px,transparent 1px 2.5%) center/100% 10px no-repeat,repeating-linear-gradient(90deg,#ffffff94 0 1px,transparent 1px 12.5%) center/100% 18px no-repeat}
+.tt-dial input::-webkit-slider-thumb{appearance:none;width:6px;height:32px;border-radius:3px;background:#ffc553;box-shadow:0 0 14px #ffad4360}
+.tt-dial input::-moz-range-thumb{border:0;width:6px;height:32px;border-radius:3px;background:#ffc553}
+.tt-dial output{color:#ffc553;text-align:right;min-width:2.2em}
+@media(min-width:761px){
+ .tt-instrument[data-subject=moon] output{width:8em}
+ .tt-instrument[data-subject=string] output{width:7em}
+}
+.tt-dial input:focus-visible,.tt-night button:focus-visible{outline-color:#ffc553}
+.tt-switch{display:flex;gap:var(--s-1);background:#0001;padding:var(--s-1);border-radius:var(--r-l)}
+.cs .pl .tt-switch button{display:block;font-size:var(--t-ui);border-radius:var(--r-m);padding:0 var(--s-4);height:38px;color:var(--soft);cursor:pointer;transition:background var(--d-1),color var(--d-1)}
+.cs .pl .tt-switch button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.cs .pl.tt-gallery{background:linear-gradient(135deg,#f0f3f7,#dae2ee);padding-block:clamp(32px,4vw,58px)}
+.cs .pl[data-series=chat]{background:linear-gradient(125deg,#e0ece8,#f1efec 55%,#f4e4d9)}
+.cs .pl[data-series=first]{background:linear-gradient(135deg,#e7e6f2,#dbe4f3)}
+.cs .pl.tt-night{background:radial-gradient(ellipse at 25% 20%,#364864,#141922 80%)}
+.cs .tt-night .tt-switch{background:#ffffff12}
+.cs .tt-night .tt-switch button[aria-pressed=false]{color:#e3e8ef}
+.cs .tt-gallery [data-zoom]{display:block;width:min(86%,890px);border-radius:var(--r-l);cursor:zoom-in;box-shadow:var(--sh-window)}
+.cs .tt-gallery [hidden]{display:none}
+.cs .tt-gallery img{width:100%;height:auto;border-radius:inherit;cursor:zoom-in}
+.tt-gallery picture{display:block;border-radius:inherit}
+@media(max-width:760px){
+ .cs .pl.tt-stage,.cs .pl.tt-gallery{gap:var(--s-4);padding:var(--s-5) 0}
+ .tt-instrument{width:92%;border-radius:var(--r-l)}
+ .tt-instrument canvas{aspect-ratio:1.35}
+ .tt-brand,.tt-dial{height:52px;font-size:var(--t-note);gap:var(--s-2)}
+ .tt-dial{display:grid;grid-template-columns:1fr 1fr;gap:0;height:72px;padding-top:6px}
+ .tt-dial output{grid-row:1;grid-column:2;white-space:nowrap}
+ .tt-dial input{grid-column:1/-1;width:100%}
+ .cs .pl .tt-switch button{display:block;font-size:var(--t-tag);padding:0 clamp(7px,2.4vw,14px);height:40px}
+ .cs .tt-gallery [data-zoom]{width:min(90%,370px)}
+ .cs .pl[data-series=first] .tt-switch{gap:0}
+ .cs .pl[data-series=first] .tt-switch button{padding-inline:clamp(5px,1.8vw,12px)}
+ .st .cs figure:has(.tt-stage) figcaption{flex-direction:column;gap:var(--s-1)}
+}
