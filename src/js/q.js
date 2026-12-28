@@ -43,11 +43,16 @@ let typed='';document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.
 
 /* ---------- films ---------- */
 // the real picture, once it is wanted
-const fill=i=>{if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src')}return i};
+// it is fetched and decoded out of sight, then swapped in whole, so a picture is never half there
+const fill=(i,p)=>i._f||(i._f=!i.dataset.src?i.decode():(async()=>{const t=new Image(),u=i.dataset.src;t.fetchPriority=p||'high';t.src=u;await t.decode().catch(()=>{});i.decoding='sync';i.src=u;i.removeAttribute('data-src');if(!calm&&i.closest('.ph0,.film.ph')&&seen(i))i.animate([{filter:'brightness(.15)'},{filter:'none'}],{duration:450,easing:'ease-out'});return i.decode()})());
+// everything else in the study, top to bottom, a few at a time, so scrolling never catches up with it
+const thrifty=navigator.connection&&navigator.connection.saveData;
+async function rest(id){const live=()=>open===id;await page;await Promise.all($$('.lead img',st).map(i=>fill(i).catch(()=>{})));if(thrifty||!live())return;const l=$$('img[data-src]',st);
+  await Promise.all([0,1,2,3].map(async()=>{while(l.length&&live())await fill(l.shift(),'low').catch(()=>{})}));if(live())$$('video',st).forEach(v=>v.preload='auto')}
 const page=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',()=>r()));
 const far=el=>document.hidden||open&&!el.closest('.st');
 async function run(el){const f=F[el.dataset.film],me=el._run=(el._run||0)+1,live=()=>el._run===me&&el.isConnected,I=$$('img',el),ck=$('.tk',el);
-  await page;if(!live())return;await Promise.all(I.map(i=>fill(i).decode().catch(()=>{})));if(!live())return;
+  await page;if(!live())return;await Promise.all(I.map(i=>fill(i).catch(()=>{})));if(!live())return;
   if(ck){let n=129;const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}if(far(el))return;n=n>1?n-1:129;ck.textContent='0'+(n/60|0)+':'+String(n%60).padStart(2,'0')},1000)}
   const show=n=>{I.forEach((x,k)=>x.classList.toggle('on',k===n));if(ck)ck.classList.toggle('on',!n)},pause=async t=>{let left=t;while(left>0){await wait(Math.min(left,120));if(!live())return false;if(!far(el))left-=120}return true};
   if(f.v){const v=$('video',el);v.play&&v.play().catch(()=>{});return}
@@ -66,7 +71,7 @@ const films=(r=document)=>$$('.film',r).forEach(f=>{if(calm&&f.dataset.film==='k
 
 /* ---------- case study sheet ---------- */
 let st,open=null,back=null,opts={},nio;
-const near=r=>{nio&&nio.disconnect();nio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;nio.unobserve(e.target);$$('img[data-src]',e.target).forEach(fill);$$('video',e.target).forEach(v=>v.preload='auto')}),{root:r,rootMargin:'1800px 0px'});$$('figure,.lead,.nxt',r).forEach(e=>nio.observe(e))};
+const near=r=>{nio&&nio.disconnect();nio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;nio.unobserve(e.target);$$('img[data-src]',e.target).forEach(i=>fill(i).catch(()=>{}));$$('video',e.target).forEach(v=>v.preload='auto')}),{root:r,rootMargin:'1800px 0px'});$$('figure,.lead,.nxt',r).forEach(e=>nio.observe(e))};
 // the case studies arrive after the page has settled, or at once if someone is quick
 let kit;const need=()=>kit||(kit=opts.kit?opts.kit():Promise.resolve());
 const HOME0='Priyank Agarwal, product designer',path=id=>L+W.find(w=>w.id===id).u+'.html';
@@ -75,7 +80,7 @@ function swap(fn,a,b){if(!document.startViewTransition||calm){fn();return}if(a)a
 const links=(r=document)=>$$('[data-link]',r).forEach(a=>{a.href=LINKS[a.dataset.link];if(a.dataset.link!=='mail'){a.target='_blank';a.rel='noopener'}});
 // always start at the top, and let the last flick of a trackpad run out instead of carrying into the new page
 let free=()=>{};const settle=()=>{free();st.scrollTop=0;st.style.overflowY='hidden';let d=1e9,tm=setTimeout(()=>free(),500);const f=e=>{const k=Math.abs(e.deltaY);if(e.type!=='wheel'||k>d*1.6+8){free();return}d=k;clearTimeout(tm);tm=setTimeout(()=>free(),260)},E=['wheel','touchstart','keydown'];E.forEach(n=>addEventListener(n,f,{passive:true}));free=()=>{E.forEach(n=>removeEventListener(n,f));clearTimeout(tm);st.style.overflowY='';free=()=>{}}};
-function paint(id){const i=W.findIndex(w=>w.id===id),w=W[i],n=W[(i+1)%W.length];open=id;st.innerHTML=opts.layout(w,n);settle();st.setAttribute('aria-label',w.title);document.title=w.title+' | '+w.name+' | Priyank Agarwal';near(st);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}))}
+function paint(id){const i=W.findIndex(w=>w.id===id),w=W[i],n=W[(i+1)%W.length];open=id;st.innerHTML=opts.layout(w,n);settle();st.setAttribute('aria-label',w.title);document.title=w.title+' | '+w.name+' | Priyank Agarwal';near(st);rest(id);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}))}
 async function study(id,el,how){if(open===id)return;const go0=el||document.activeElement;if(!opts.layout){try{await need()}catch{location.href=path(id);return}if(open)return}back=go0;if(!st){st=document.createElement('div');st.className='st';st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');document.body.append(st);
     st.addEventListener('click',e=>{if(e.target.closest('[data-x]'))leave();const n=e.target.closest('[data-n]');if(n){e.preventDefault();snd.hush();snd.ui('open');const c=n.matches('.nxt')&&$('.t',n);swap(()=>{paint(n.dataset.n);history.replaceState({...history.state,q:n.dataset.n},'',path(n.dataset.n))},c||null,c?()=>$('.lead',st):null)}const g=e.target.closest('.pl img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)})}
   const t=opts.tile&&opts.tile(id),sw=how==='load'?f=>f():swap;if(how!=='load'){snd.hush();snd.ui('open')}sw(()=>{st.classList.add('open');paint(id);document.body.classList.add('lock');const p=$('#page');if(p)p.inert=true},seen(t),()=>$('.lead',st));st.focus({preventScroll:true});if(how==='load')history.replaceState({q:id,deep:!(history.state&&history.state.q&&!history.state.deep)},'');else if(how!=='pop')history.pushState({q:id},'',path(id))}
@@ -95,4 +100,4 @@ const soundBtn=()=>'<button class="snd" data-sound aria-pressed="'+snd.on+'" ari
 // a value that follows its target like a spring
 function spring(get,k=170,c=26){let x=0,v=0,to=0,raf=0,l=0;const step=t=>{const d=Math.min(.032,(t-l)/1000||.016);l=t;for(let i=0;i<2;i++){v+=(k*(to-x)-c*v)*d/2;x+=v*d/2}if(Math.abs(to-x)<.0004&&Math.abs(v)<.0004){x=to;v=0;raf=0;get(x,0);return}get(x,v);raf=requestAnimationFrame(step)};return{set(t,now){to=t;if(now||calm){x=t;v=0;get(x,0);return}if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},kick(q){v+=q;if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},get x(){return x},get to(){return to}}}
 function start(o={}){Object.assign(opts,o);reveal();$$('[data-snd]').forEach(e=>e.outerHTML=soundBtn());links();clocks();setInterval(clocks,5000);films()}
-return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,replay,study,need,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();
+return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,page,thrifty,replay,study,need,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();

@@ -46,4 +46,6 @@ const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{Abou
 const go=()=>idle(()=>{rest();idle(()=>Q.snd.ready());
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);
+// once the page is up, fetch the pictures further down too, so nobody scrolls into an empty card
+Q.page.then(()=>setTimeout(()=>{if(!Q.thrifty)$$('img[loading=lazy]').forEach(i=>i.loading='eager')},600));
 })();
