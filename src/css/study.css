@@ -91,8 +91,10 @@
 .md3{margin:0 0 72px}.md3 p{display:grid;grid-template-columns:calc((100% - 40px)/2.62) minmax(0,1fr) minmax(0,1fr);gap:4px 40px;padding:15px 0;border-top:1px solid rgba(0,0,0,.08);font-size:var(--t-body);line-height:1.4;letter-spacing:-.012em}.md3 p:first-child{border:0;padding:0 0 12px;font-size:inherit;letter-spacing:inherit}.md3 p:not(:first-child) span:not(:first-child){color:var(--soft)}.md3 span{text-wrap:pretty}
 /* next */
 /* the study is a sheet, and it ends. What comes next sits on a different ground, underneath */
-.st{background:var(--ground)}.pg0{position:relative;z-index:2;background:var(--bg);border-radius:0 0 var(--r-sheet) var(--r-sheet);padding-bottom:clamp(88px,13vh,136px);box-shadow:var(--sh-sheet)}.lng{margin:88px 0 0;color:var(--soft)}
-.nxt{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6);width:100%;height:min(560px,68vh);min-height:400px;padding:0 max(var(--pad),calc((100% - var(--w))/2));overflow:hidden;isolation:isolate}.nxt>.gl{z-index:-1}
+.st{background:var(--ground)}.pg0{position:relative;z-index:3;background:var(--bg);padding-bottom:clamp(88px,13vh,136px)}.lng{margin:88px 0 0;color:var(--soft)}
+.nxt{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6);width:100%;height:min(560px,68vh);min-height:400px;padding:0 max(var(--pad),calc((100% - var(--w))/2));overflow:hidden;isolation:isolate}.nxt.pinned{position:sticky;bottom:0;z-index:1}
+.nxt>.gl{z-index:-1;opacity:calc(.3 + .7*var(--light,0))}
+.nxt>.nx0,.nxt>.t{translate:0 calc((1 - var(--k,0))*34px);opacity:calc(.2 + .8*var(--k,0))}
 .nx0{align-self:center;display:grid;gap:14px;color:var(--soft);font-size:var(--t-text);line-height:1.5}.nx1{color:var(--ink);font-size:var(--t-title);line-height:1.14;font-weight:500;letter-spacing:-.032em;text-wrap:balance;max-width:11.5em}.nw{white-space:nowrap}.ar{display:inline-block;width:.74em;height:.74em;margin-left:.26em;transition:translate var(--d-4) var(--sp)}.ar path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nxt .t{aspect-ratio:auto;height:100%;background:none;border-radius:0;overflow:visible;place-items:start center}.nxt .t>.o{height:auto;margin-top:68px;transition:translate var(--d-5) var(--sp)}.nxt .film.ph{height:auto;width:min(290px,62%)}.nxt .film.ph .fr{background:#0d0d10}.nxt .film.wn{width:min(150%,820px);justify-self:start}
 .st>.melt{--mh:112px}

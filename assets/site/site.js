@@ -210,11 +210,23 @@ let up=0;{const sk=$('#sky'),fo=$('#under');let mx=.5,my=.5;const sx=Q.spring(v=
 Light.add(sk,()=>up>0||calm?{fields:[{pal:'hero',x:.5+(mx-.5)*.16,y:.98+(my-.5)*.1,w:.74,h:.6*(.55+.45*up),a:.25+.6*up,seed:3,sg:-1}],mx,my,push:.8}:null,.35)}
 const top=()=>scrollTo({top:0});$('[data-top]').onclick=top;$('[data-home]').onclick=e=>{e.preventDefault();top()};
 {const h=Q.time().h;$('#hr').textContent=h>=23||h<7?'so I’m probably asleep. Email still works.':h<19?'so I’m probably at my desk.':'so I’m probably off work.'}
-S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g'),cl=x=>Math.max(0,Math.min(1,x));let act=tb[0],H=0,SB=0,at=[],lk=-1,tk=0,off=null;
+S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g'),cl=x=>Math.max(0,Math.min(1,x));let act=tb[0],H=0,SB=0,at=[],tk=0,off=null;
 const glide=()=>{g.style.width=act.offsetWidth+'px';g.style.transform='translateX('+act.offsetLeft+'px)'};
+Q.sheetLift=(sheet,content)=>{
+let last=-1;
+return (gap,height)=>{
+const k=cl(gap/140);
+if(k===last&&gap<=0)return 0;
+if(k!==last)sheet.style.clipPath=k?'inset(0 '+8*k+'px round 0 0 '+28*k+'px '+28*k+'px)':'';
+content.style.setProperty('--k',calm?1:cl(gap/(height*.5)));
+last=k;
+return cl(gap/(height*.55));
+};
+};
+const lift=Q.sheetLift(sh,tp);
 const move=()=>{tk=0;const y=scrollY,gp=H-(SB-y);let c=0;at.forEach((t,i)=>{if(t-y<H*.45)c=i});if(tb[c]!==act){act.removeAttribute('aria-current');act=tb[c];act.setAttribute('aria-current','true');glide()}
 const o=gp>-40;if(o!==off){off=o;ml.classList.toggle('off',o)}
-const k=cl(gp/140);up=cl(gp/(H*.55));if(k!==lk){lk=k;sh.style.clipPath=k?'inset(0 '+8*k+'px round 0 0 '+28*k+'px '+28*k+'px)':''}tp.style.setProperty('--k',cl(gp/(H*.5)))};
+up=lift(gp,H)};
 const measure=()=>{H=innerHeight;SB=sh.offsetTop+sh.offsetHeight;at=tb.map(a=>$(a.getAttribute('href')).getBoundingClientRect().top+scrollY);glide();move()};
 new ResizeObserver(measure).observe(sh);addEventListener('resize',measure);addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(move)},{passive:true});
 document.fonts.ready.then(glide);
