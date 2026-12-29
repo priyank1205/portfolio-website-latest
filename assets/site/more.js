@@ -157,11 +157,23 @@ const W3=si&&$('.wn3',si),P3=si&&$('.wn3 img',si),N3=si&&$('.pgn',si.closest('fi
 const site=()=>{if(calm)return;const n=si.parentNode,r=n.parentNode.getBoundingClientRect(),p=cl((parseFloat(getComputedStyle(n).top)-r.top)/Math.max(1,r.height-n.offsetHeight)),q=cl((p-.05)/.9),y=q*(P3.offsetHeight-W3.clientHeight);P3.style.transform='translate3d(0,'+-y+'px,0)';
 const m=1760+(y+W3.clientHeight*(.3+.35*q))/P3.offsetHeight*8380;let t='';for(const x of S3)if(x[0]<m)t=x[1];if(N3.textContent!==t)N3.textContent=t};
 if(si&&calm)N3.textContent='';
-const pn3=calm?[]:$$('.pin',st);
+const pn3=calm?[]:$$('.pin',st);let stick=[];
+/* screens in a window. On a laptop scrolling turns them; on a phone they turn by themselves, and a tap moves on */
+const phone=matchMedia('(max-width:760px)');
+const win=(f,p)=>{const I=$$('.wnd img',f),N=I.length,k=Math.min(N-1,Math.floor(p*N));
+$$('.sw span',f).forEach((x,i)=>x.classList.toggle('on',i===k));const sp=$('.stp',f);if(sp)sp.classList.toggle('new',!I[k].classList.contains('old'));
+I.forEach((x,i)=>{x.classList.toggle('on',i===k);if(x.classList.contains('tall'))x.style.transform='translateY('+-cl((p*N-i-.12)/.68)*Math.max(0,x.offsetHeight-x.parentNode.clientHeight)+'px)'})};
+tn.forEach(f=>{const N=$$('.wnd img',f).length,T=2800;let vis=false,at=0,t0=0,raf=0;
+if(calm){if(phone.matches)win(f,1);return}
+const run=t=>{raf=0;if(!vis||!phone.matches)return;at+=Math.min(60,t-t0);t0=t;if(at>N*T+1400)at=0;win(f,Math.min(1,at/(N*T)));raf=requestAnimationFrame(run)};
+const go=()=>{if(!raf&&vis&&phone.matches){t0=performance.now();raf=requestAnimationFrame(run)}};
+on(f,'click',()=>{if(phone.matches){at=(Math.floor(at/T)+1)%N*T;win(f,at/(N*T))}});on(phone,'change',go);
+seen(f,v=>{vis=v;go()},.6);off.push(()=>cancelAnimationFrame(raf))});
 let tk=0,H,height,bottom,headings;
 const measure=()=>{
 const y=st.scrollTop;
 H=st.clientHeight;height=nx.offsetHeight;bottom=sheet.getBoundingClientRect().bottom+y;
+stick=pn3.map(n=>getComputedStyle(n).position==='sticky'?parseFloat(getComputedStyle(n).top):1e6);
 headings=hs.map(h=>[h.getBoundingClientRect().top+y,h.textContent]);
 };
 const near=el=>{const r=el.getBoundingClientRect();return r.bottom>=-160&&r.top<H+160};
@@ -175,11 +187,10 @@ if(nt<H+40){
 nx.style.bottom=Math.min(0,H-height)+'px';
 nx.style.setProperty('--light',light);
 }
-if(nt<H*.5)t=nm;set(t);ml.classList.toggle('off',nt<H+40||pn3.some(n=>{const r=n.parentNode.getBoundingClientRect(),t=n.getBoundingClientRect();return r.top<t.top+30&&r.bottom>t.bottom-30}));
+if(nt<H*.5)t=nm;set(t);ml.classList.toggle('off',nt<H+40||pn3.some((n,i)=>Math.abs(n.getBoundingClientRect().top-stick[i])<30));
 if(aw&&near(aw)){const n=aw.parentNode,r=n.parentNode.getBoundingClientRect(),p=calm?1:cl((parseFloat(getComputedStyle(n).top)-r.top)/(r.height-n.offsetHeight)*1.12-.04),e=p*p*(3-2*p);wk.style.transform='scale('+Math.pow(.2,e)+')';aw.style.setProperty('--p',e);const m=$$('.rl0 em',aw);m[0].classList.toggle('on',e<.5);m[1].classList.toggle('on',e>=.5);wk.dataset.at=e<.34?0:e<.8?1:2;$$('.say span',aw).forEach((x,k)=>x.classList.toggle('on',k===(e<.34?0:1)))}
 if(rm&&near(rm)){const n=rm.closest('.pin'),r=n.parentNode.getBoundingClientRect(),p=calm?.4:cl((parseFloat(getComputedStyle(n).top)-r.top)/(r.height-n.offsetHeight)),a=p<.54?0:p<.78?1:2;rm.dataset.at=a;rm.dataset.n=1+Math.min(5,Math.floor(cl(p/.4)*5+.001));$$('.say span',rm.parentNode).forEach((x,k)=>x.classList.toggle('on',k===a))}
-for(const f of tn){if(!near(f))continue;const n=f.parentNode,r=n.parentNode.getBoundingClientRect(),I=$$('.wnd img',f),N=I.length,p=calm?1:cl((parseFloat(getComputedStyle(n).top)-r.top)/(r.height-n.offsetHeight)),k=Math.min(N-1,Math.floor(p*N));
-$$('.sw span',f).forEach((x,i)=>x.classList.toggle('on',i===k));const sp=$('.stp',f);if(sp)sp.classList.toggle('new',!I[k].classList.contains('old'));I.forEach((x,i)=>{x.classList.toggle('on',i===k);if(x.classList.contains('tall'))x.style.transform='translateY('+-cl((p*N-i-.12)/.68)*Math.max(0,x.offsetHeight-x.parentNode.clientHeight)+'px)'})}
+for(const f of tn){if(phone.matches||!near(f))continue;const n=f.parentNode,r=n.parentNode.getBoundingClientRect();win(f,calm?1:cl((parseFloat(getComputedStyle(n).top)-r.top)/(r.height-n.offsetHeight)))}
 if(si&&near(si))site();if(hz?._sc&&near(hz))hz._sc()};
 const schedule=()=>{if(!tk)tk=requestAnimationFrame(sc)};
 const resize=new ResizeObserver(()=>{headings=null;schedule()});
@@ -215,7 +226,7 @@ b.forEach((x,k)=>x.onclick=e=>{e.stopPropagation();b.forEach((y,j)=>y.setAttribu
 $$('.wipe',st).forEach(w=>{const r=$('input',w),l=$$('.ab2 span',w.closest('figure'));let mine=false,ed=0;const sp=Q.spring(v=>{w.style.setProperty('--x',v+'%');l.forEach((x,i)=>x.classList.toggle('on',i?v<=50:v>50))},210,27);sp.set(100,1);
 const to=v=>{sp.set(v);r.value=v;const e=v<=1?-1:v>=99?1:0;if(e!==ed){ed=e;if(e)snd.ui('detent')}};
 r.addEventListener('input',()=>{mine=true;to(+r.value)});w.addEventListener('pointerdown',()=>w.classList.add('dg'));['pointerup','pointercancel','pointerleave'].forEach(x=>w.addEventListener(x,()=>w.classList.remove('dg')));
-seen(w,v=>{if(v&&!mine)setTimeout(()=>mine||to(innerWidth<768?56:46),260)},.7)});
+seen(w,v=>{if(v&&!mine)setTimeout(()=>mine||to(innerWidth<768?60:46),260)},.7)});
 /* switch */
 $$('.flip',st).forEach(f=>{const b=$$('.sw2 button',f),m=$$('.fr2 img',f),p=$('.sw2 i',f);let i=0,auto=!calm,vis=false;const go=(k,u)=>{i=k;b.forEach((x,j)=>x.setAttribute('aria-pressed',j===k));m.forEach((x,j)=>x.classList.toggle('on',j===k));p.style.width=b[k].offsetWidth+'px';p.style.transform='translateX('+b[k].offsetLeft+'px)';if(u){auto=false;snd.ui('detent')}};b.forEach((x,k)=>x.onclick=()=>go(k,1));$('.fr2',f).onclick=()=>go((i+1)%m.length,1);p.style.transition='none';go(0);requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition=''));on(window,'resize',()=>go(i));
 seen(f,v=>vis=v);const t=setInterval(()=>{if(auto&&vis&&!document.hidden)go((i+1)%m.length)},f.classList.contains('rg')?4200:2600);off.push(()=>clearInterval(t))});

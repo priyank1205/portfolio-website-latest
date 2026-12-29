@@ -20,7 +20,9 @@ White paper, with coloured light pooling under each product. The products bring 
 - **Pressing.** Cards give a little under a finger or a click. Nothing tilts towards the pointer.
 - **Space.** `--pad` at the page edge, `--gap-x` and `--gap-y` between cards. Inside a card, use `--s-1` to `--s-6`.
 - **Before and after.** Old screens are grey and tagged Before, so nobody mistakes them for my work.
-- **Phones.** One breakpoint at 760px. Cards go to one column, or two for small ones.
+- **Phones.** One breakpoint at 760px. Cards go to one column, or two for small ones. A heading sits above its picture, never over it. Anything that sticks while you scroll has to fit a short screen, words included. `turn` doesn't stick on a phone: its steps play by themselves, and a tap moves on.
+- **Class names.** `q.css` reaches every page, so give anything new in it a name no app uses. A short one like `.pv` broke a button in two of them.
+- **Films from a video.** Save its first frame as a WebP of the same name. It shows until the video plays.
 - **Words.** Short sentences, no dashes, no numbers I can't back up.
 
 ## Add a case study

@@ -60,7 +60,7 @@ body:has(.kyc.on) .toast{bottom:292px}.ky0{display:none}@media (hover:hover) and
 .veil{position:fixed;inset:0;z-index:59;background:rgba(23,23,23,.16);opacity:0;pointer-events:none}.veil.dim{opacity:1}.veil.stop{pointer-events:auto}
 .veil.up{z-index:60}.st.over{z-index:61}.st.behind{translate:-200vw 0;visibility:hidden}
 /* a photo of a page, turning into the page */
-.pv{position:absolute;left:0;z-index:40;pointer-events:none;transform-origin:0 0}.pv img{width:100%;height:auto}.st.grow-on{will-change:transform;overflow-x:clip;scrollbar-color:transparent transparent}.grow-on>.melt{opacity:0}
+.lift-pic{position:absolute;left:0;z-index:40;pointer-events:none;transform-origin:0 0}.lift-pic img{width:100%;height:auto}.st.grow-on{will-change:transform;overflow-x:clip;scrollbar-color:transparent transparent}.grow-on>.melt{opacity:0}
 .st.await{display:block;translate:-200vw 0;opacity:0}.st.gone{z-index:61;pointer-events:none;overflow:hidden}
 .st.fly-on{will-change:transform;overflow-x:clip}.fly-next .hd{position:relative;z-index:4}.st.gone>:is(.pg0,.edge){will-change:transform}.st.fly-off{pointer-events:none}
 .sf,.art{position:absolute;left:0;top:0;pointer-events:none}.sf{width:100%;background:var(--tile);overflow:hidden}.sf .gl{transform-origin:0 0}.art.th{display:block;transform-origin:0 0;z-index:2}.art>*{width:100%!important;height:100%!important;margin:0;transition:opacity .26s ease-out}.art>*+*{position:absolute!important;inset:0}.art.off>:first-child{opacity:0}.art>.keep{clip-path:inset(9.2% 12.5% 5.4% 47.3% round 9px)}

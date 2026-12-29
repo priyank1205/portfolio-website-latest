@@ -448,7 +448,7 @@ function grow({from,page,marks=[],to,held,land,home,old}){
  const pin=marks.findIndex(m=>m[5]!=null),hold=kids[pin],slim=W0<761&&kids.length,bars=$$('.top,.lt,.plr',page),
   // the further this window is from the one in the photo, the sooner the photo lets go
   quick=kids.some(m=>m&&Math.max(Math.abs(m.ax/W0-m.x),Math.abs(m.ay/W0-m.y))>.015);
- const pic=document.createElement('div'),copy=im.cloneNode();pic.className='pv';pic.setAttribute('aria-hidden','true');pic.style.cssText='top:'+top+'px;width:'+W0+'px';
+ const pic=document.createElement('div'),copy=im.cloneNode();pic.className='lift-pic';pic.setAttribute('aria-hidden','true');pic.style.cssText='top:'+top+'px;width:'+W0+'px';
  // the real photo travels, because Safari needs a moment to draw a copy
  copy.width=im.naturalWidth;copy.height=im.naturalHeight;im.decoding='sync';im.replaceWith(copy);pic.append(im);page.append(pic);
  const veil=document.createElement('div');veil.className='veil up';document.body.append(veil);page.classList.add('grow-on');
