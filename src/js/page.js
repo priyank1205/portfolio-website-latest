@@ -51,11 +51,13 @@ Light.add(sk,()=>up>0||calm?{fields:[{pal:'hero',cols:sky,x:.5+(mx-.5)*.16,y:.98
 const top=()=>scrollTo({top:0});$('[data-top]').onclick=top;$$('[data-home]').forEach(a=>a.onclick=e=>{e.preventDefault();top()});
 {const h=Q.time().h;$('#hr').textContent=h>=23||h<7?'so I’m probably asleep. Email still works.':h<19?'so I’m probably at my desk.':'so I’m probably off work.'}
 /* scrolling: the tabs follow, and the sheet lifts off the footer. Positions are measured when the page changes size, never while it moves */
-S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g');const bar=$('.bar',sh);let act=tb[0],H=0,SB=0,BT=0,at=[],tk=0,off=null,stuck=null,low=false;
+S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g');const bar=$('.bar',sh);let act=tb[0],H=0,SB=0,BT=0,at=[],tk=0,off=null,stuck=null,low=false,near=null;
 const glide=()=>{g.style.width=act.offsetWidth+'px';g.style.transform='translateX('+act.offsetLeft+'px)'};
 const lift=Q.sheetLift(sh,tp);
 const move=()=>{tk=0;const y=scrollY,gp=H-(SB-y);let c=0;at.forEach((t,i)=>{if(t-y<H*.45)c=i});if(tb[c]!==act){act.removeAttribute('aria-current');act=tb[c];act.setAttribute('aria-current','true');glide()}
  const o=gp>-40;if(o!==off){off=o;ml.classList.toggle('off',o)}
+ // iPhones tint Safari's own bar from whatever sits behind the page, so the night sky waits until you're nearly there
+ const nr=gp>-H;if(nr!==near){near=nr;$('#under').classList.toggle('near',nr)}
  up=lift(gp,H);const k=y>BT;if(k!==stuck){stuck=k;bar.classList.toggle('dn',k)}
  // past the end of the page, a bounce shows the sky and not the paper
  if(gp>0!==low){low=!low;root.style.background=low?ground:'';document.body.style.setProperty('background',low?ground:'','important')}};
@@ -75,7 +77,8 @@ if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h
 /* the rest: loaded once the page is up and quiet */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
 const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'))})})).catch(()=>{});
-const go=()=>idle(()=>{idle(()=>Q.snd.ready());
+// the sound engine is slow to start, so it starts here, silent, and not on your first tap
+const go=()=>idle(()=>{idle(()=>{Q.snd.ready();if(Q.snd.on)Q.snd.boot()});
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);
 })();

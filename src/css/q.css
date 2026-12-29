@@ -5,7 +5,7 @@ h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd{margin:0;padding:0;font:inherit;letter-
 a{color:inherit;text-decoration:none}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--r-s)}.hush:focus-visible{outline:0}
 /* going to the resume, or How it's made, is a quick fade and never a white flash */
-@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@view-transition{navigation:auto}::view-transition-old(root){animation:vt .09s ease-out reverse both}::view-transition-new(root){animation:vt .2s .07s cubic-bezier(.23,1,.32,1) both}@keyframes vt{from{opacity:0}}
 ::selection{background:var(--ink);color:var(--bg)}.s{color:var(--soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* films: the product, playing. Sizes come from the parent, everything inside is relative */
@@ -59,7 +59,7 @@ body:has(.kyc.on) .toast{bottom:292px}.ky0{display:none}@media (hover:hover) and
 
 .veil{position:fixed;inset:0;z-index:59;background:rgba(23,23,23,.16);opacity:0;pointer-events:none}.veil.dim{opacity:1}.veil.stop{pointer-events:auto}
 .st.await{display:block;translate:-200vw 0;opacity:0}.st.gone{z-index:61;pointer-events:none;overflow:hidden}
-.st.fly-on{will-change:transform;overflow-x:clip}.fly-next .hd{position:relative;z-index:4}.st.fly-off{pointer-events:none}
+.st.fly-on{will-change:transform;overflow-x:clip}.fly-next .hd{position:relative;z-index:4}.st.gone>:is(.pg0,.edge){will-change:transform}.st.fly-off{pointer-events:none}
 .sf,.art{position:absolute;left:0;top:0;pointer-events:none}.sf{width:100%;background:var(--tile);overflow:hidden}.sf .gl{transform-origin:0 0}.art.th{display:block;transform-origin:0 0;z-index:2}.art>*{width:100%!important;height:100%!important;margin:0;transition:opacity .26s ease-out}.art>*+*{position:absolute!important;inset:0}.art.off>:first-child{opacity:0}.art>.keep{clip-path:inset(9.2% 12.5% 5.4% 47.3% round 9px)}
 .fly-on .pl.lead{overflow:visible;background:none;z-index:3}.fly-on .lead>*{transform-origin:0 0}.fly-on .lead>.gl,.fly-on .lead>.gn{visibility:hidden}
 .st>.melt{transition:opacity .4s}.fly-on>.melt{opacity:0}
