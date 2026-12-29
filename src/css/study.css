@@ -140,3 +140,12 @@
 .app-next [data-id=etymo] .o img{width:58%;border-radius:4%}
 .app-next :is([data-id=wiz],[data-id=port]) .o img{width:58%}
 .cs a.lk1{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* Readable while the interactive project loads, or if scripts are unavailable. */
+#reading-copy{max-width:42rem;margin:auto;padding:32px 24px 80px;line-height:1.55;font-size:18px}
+#reading-copy a{text-decoration:underline;text-underline-offset:3px}
+#reading-copy article,#reading-copy section{margin:40px 0}
+#reading-copy h2{font-size:1.3em;line-height:1.25;font-weight:500}
+#reading-copy p,#reading-copy dt{margin:12px 0}
+#reading-copy dt{font-weight:600}
+#reading-copy dd{margin:0}

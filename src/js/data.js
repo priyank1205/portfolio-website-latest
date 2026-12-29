@@ -57,5 +57,33 @@ const things=()=>B.map((b,i)=>{const id=b.id,a=b.u||b.url?'a':'div';
   return'<'+a+' class="ti" data-id="'+id+'" data-h data-r style="--i:'+(i<2?i:(i-2)%3)+'"'+(b.u?' href="'+L+b.u+'.html"':b.url?' href="'+b.url+'" target="_blank" rel="noopener"':'')+'><span class="t"><span class="o"><span class="ob ob-'+id+(P[id]?' pp':' cd0')+'">'+now(b.art||'o-'+id,'','loading="lazy"')+'</span></span></span><span class="tc"><b>'+b.name+'<i class="pf">'+b.kind+'</i>'+(b.url?arrow:'')+'</b><span class="s">'+b.line+'</span></span></'+a+'>'}).join('');
 const OG={Khiladipro:'kp',CEDA:'sedp','Mega Poker':'mp',Getmega:'gm'},org=t=>t.split(', ').map(x=>OG[x]?'<a data-study="'+OG[x]+'" href="'+L+W.find(w=>w.id===OG[x]).u+'.html">'+x+'</a>':x).join(', ');
 const jobs=()=>JOBS.map(j=>'<li><span class="s">'+j[0]+'</span><span>'+j[1]+'<span class="s">, '+org(j[2])+'</span></span></li>').join('');
-return{MAIL,L,LINKS,Z,url,src,im,now,F,film,W,apps,O,words,work,things,jobs}})();
+// The build and in-page navigation use the same search and sharing metadata.
+const topics={
+ kp:['Khiladipro | Sports app UX design','I designed a sports olympiad for Khiladipro and a practice session that teaches students how to position their phone and score a workout at home.'],
+ sedp:['CEDA, Ashoka University | Data portal UX','I designed CEDA’s public data portal at Ashoka University so readers could explore India’s socio-economic data, compare maps and share charts.'],
+ mp:['Mega Poker | Wallet and payment UX','I redesigned deposits, transfers and withdrawals for Mega Poker so players could see each deduction and the amount reaching their bank.'],
+ gm:['Getmega | Mobile game UX design','I designed the experience of joining a game at Getmega as the product moved from timed tournaments to live matches and cash tables.'],
+ ag:['Ecometer and Agrimarket | Dashboard design','I designed two dashboards for CEDA to help readers compare food prices over time and look up crop prices across Indian markets.'],
+ yt:['YouTube Summary | Chrome extension'],
+ atlas:['The Atlases | Interactive learning maps'],
+ chords:['AnyChords | Guitar, ukulele and piano chords'],
+ piano:['Learn Piano | Interactive piano tutor'],
+ port:['PortWatch | Mac port monitor'],
+ wiz:['WizBar | WiZ light controls for Mac'],
+ tank:['Think Tank | AI debate and simulations'],
+ body:['The Living Body | Interactive 3D anatomy'],
+ etymo:['Etymo | Illustrated etymology dictionary']
+};
+function metadata(w){
+ const origin='https://priyank.design',name='Priyank Agarwal';
+ const title=w?topics[w.id][0]+' | '+name:name+' | Senior Product Designer in Bengaluru';
+ const desc=w?(topics[w.id][1]||w.dek):'I’m Priyank Agarwal, a freelance senior product designer in Bengaluru. Explore my work on mobile apps, public data dashboards and AI tools.';
+ const path=w?L+w.u+'.html':'/',url=origin+path,og=w?w.id:'home',image=origin+'/assets/site/og/'+og+'.jpg';
+ const author={'@type':'Person','@id':origin+'/#priyank',name,url:origin+'/'};
+ const schema={'@context':'https://schema.org',name:title,url,description:desc,image,inLanguage:'en',...(w?
+  {'@type':'Article',headline:w.name+': '+w.title,author,mainEntityOfPage:url}:
+  {'@type':'ProfilePage',mainEntity:{...author,jobTitle:'Senior product designer',image:origin+'/assets/site/img/portrait.webp',sameAs:[LINKS.linkedin,LINKS.github]}})};
+ return {title,desc,path,url,og,image,json:JSON.stringify(schema).replaceAll('<','\\u003c')};
+}
+return{metadata,MAIL,L,LINKS,Z,url,src,im,now,F,film,W,apps,O,words,work,things,jobs}})();
 if(typeof module!=='undefined')module.exports=Data;

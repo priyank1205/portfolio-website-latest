@@ -1,0 +1,8 @@
+# Only publish the generated portfolio, not its build inputs or local notes.
+exclude:
+  - src
+  - README.md
+  - ROADMAP.md
+  - audits
+  - node_modules
+  - vendor

@@ -15,7 +15,11 @@ Q.sheetLift=(sheet,content)=>{
 };
 function home(){
 const tpl=$('#home-template');
-if(tpl)tpl.replaceWith(tpl.content);
+if(tpl){
+ const home=document.createElement('template');
+ home.innerHTML=JSON.parse(tpl.textContent);
+ tpl.replaceWith(home.content);
+}
 const v=$('#v');
 $$('.t[data-id]',v).forEach(t=>{const d=/sedp|ag/.test(t.dataset.id);S.glow(t,t.dataset.id,{rest:.86,w:d?.58:.45,h:d?.62:.5})});
 if(fine)$$('.it',v).forEach(i=>{const r=$('.roll',i);i.onpointerenter=()=>r.classList.add('on');i.onpointerleave=()=>r.classList.remove('on')});
@@ -46,6 +50,11 @@ Q.page.then(()=>idle(rest));
 }
 /* a case study address opens straight into it */
 const id=rs.open;
+// Avoid flashing the text layout during a fast load. Keep it usable on slow connections.
+if(id){
+ const copy=$('#reading-copy');
+ if(copy){copy.hidden=true;setTimeout(()=>copy.hidden=false,350)}
+}
 if(!id)home();
 else if(!rs.app)document.addEventListener('q-home',home,{once:true});
 if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}

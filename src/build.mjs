@@ -1,5 +1,6 @@
 // Puts the site together: node src/build.mjs
 // Writes index.html, the case study pages in projects/, and assets/site/*.js and *.css.
+import {readingCopy} from './reading.mjs';
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import zlib from 'zlib';import {fileURLToPath} from 'url';
 const S=path.dirname(fileURLToPath(import.meta.url)),R=path.dirname(S),A=R+'/assets/site',rd=f=>fs.readFileSync(S+'/'+f,'utf8');
 // image sizes, read from the files
@@ -16,10 +17,14 @@ const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(
 const fill=(s,v)=>s.replace(/\{\{h1:(.*?)\}\}/g,(_,h)=>D.words(h)).replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{if(!(k in v))throw Error('missing '+k);return v[k]});
 const body=rd('body.html').trim(),esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 const page=(file,v,content=body)=>fs.writeFileSync(R+'/'+file,fill(rd('shell.html').replace('{{body}}',()=>content),{...V,...v}).trim()+'\n');
-page('index.html',{attrs:'',title:'Priyank Agarwal, product designer',desc:'Senior product designer in Bengaluru. I design digital products and build AI tools of my own. Work for Khiladipro, Ashoka University, Mega Poker and Getmega.',path:'/',og:'home',preload:''});
-// A direct case study visit must not start fetching the entire homepage behind it.
-// Client studies can still transition back in place using the inert template.
-const homeTemplate='<template id="home-template">'+body.slice('<body>'.length)+'</template>';
+const meta=w=>{const m=D.metadata(w);return {...m,title:esc(m.title),desc:esc(m.desc)}};
+page('index.html',{attrs:'',...meta(),preload:''});
+// Keep the home transition available without embedding a second document in the project markup.
+const home=fill(body.slice('<body>'.length),V);
+const homeTemplate='<script type="application/json" id="home-template">'+JSON.stringify(home).replaceAll('<','\\u003c')+'</script>';
+const publicPages=[undefined,...D.W,...D.apps];
+const urls=publicPages.map(w=>'  <url><loc>'+D.metadata(w).url+'</loc></url>');
+fs.writeFileSync(R+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
 const covers={atlas:Array.from({length:11},(_,i)=>'fit-at-b'+i),kp:['kp-next'],piano:['lp-nocturne'],port:['fit-pw-overview'],wiz:['fit-wiz-colour-dark'],body:['fit-body-cutlayers','fit-body-cutbones'],etymo:['fit-app-etymo','fit-etymo-coffee','fit-etymo-avatar'],chords:['ac-cover']};
 for(const w of [...D.W,...D.apps]){
  const key=D.apps.includes(w)?(['port','wiz'].includes(w.id)?'utility':w.id):null;
@@ -32,9 +37,9 @@ for(const w of [...D.W,...D.apps]){
   (app?'<link rel="preload" as="script" href="'+app+'">':'')+
   first.map((name,i)=>'<link rel="preload" as="image" fetchpriority="high" media="'+(i?'(min-width:761px)':'(max-width:760px)')+'" href="'+D.url(name)+'">').join('')+
   (covers[w.id]||(!key?[D.F[w.id].s[0][0]]:[])).map(name=>'<link rel="preload" as="image" fetchpriority="high" href="'+D.url(name)+'">').join('');
- const content='<body>'+(key?'':homeTemplate)+'<noscript><a href="/">Priyank Agarwal · Portfolio</a></noscript>';
+ const content='<body>'+readingCopy(D,w,key,rd(key?'apps/'+key+'.js':'js/study.js'))+(key?'':homeTemplate);
  const style=key?'<link rel="stylesheet" href="'+put(key+'.css',css(rd('apps/'+key+'.css')))+'">':'';
- page('projects/'+w.u+'.html',{attrs:' class="deep" data-open="'+w.id+'"'+extra,title:esc(w.title+' | '+w.name+' | Priyank Agarwal'),desc:esc(w.dek),path:'/projects/'+w.u+'.html',og:w.id,preload:'<link rel="stylesheet" href="'+V['study.css']+'">'+style+'<link rel="preload" as="script" href="'+V['more.js']+'">'+early+'\n'},content);
+ page('projects/'+w.u+'.html',{attrs:' class="deep" data-open="'+w.id+'"'+extra,...meta(w),preload:'<link rel="stylesheet" href="'+V['study.css']+'">'+style+'<link rel="preload" as="script" href="'+V['more.js']+'">'+early+'\n'},content);
 }
 // src/styles.html: every token, drawn from tokens.css
 {const tk=rd('css/tokens.css'),G=[];for(const l of tk.split('\n')){let m=/^ \/\* (.+) \*\/$/.exec(l);if(m){G.push([m[1],[]]);continue}m=/^ --([\w-]+):(.*?);(?: \/\* (.*) \*\/)?$/.exec(l);if(m)G.at(-1)[1].push(m.slice(1))}

@@ -115,7 +115,15 @@ const films=(r=document)=>$$('.film',r).forEach(f=>{if(calm&&f.dataset.film==='k
 let st,open=null,back=null,opts={},nio;
 // the case studies arrive after the page has settled, or at once if someone is quick
 let kit;const need=()=>kit||(kit=opts.kit?opts.kit():Promise.resolve());
-const HOME0='Priyank Agarwal, product designer',path=id=>L+[...W,...Data.apps].find(w=>w.id===id).u+'.html';
+function updateHead(w){
+ const m=Data.metadata(w);
+ document.title=m.title;
+ $('link[rel="canonical"]').href=m.url;
+ $('meta[name="description"]').content=m.desc;
+ for(const [k,v] of Object.entries({title:m.title,description:m.desc,url:m.url,image:m.image}))$('meta[property="og:'+k+'"]').content=v;
+ $('script[type="application/ld+json"]').textContent=m.json;
+}
+const path=id=>L+[...W,...Data.apps].find(w=>w.id===id).u+'.html';
 const seen=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40&&r.width?e:null};
 function swap(fn,a,b){if(!document.startViewTransition||calm){fn();return}if(a)a.style.viewTransitionName='shot';let n;const t=document.startViewTransition(()=>{if(a)a.style.viewTransitionName='';fn();n=b&&b();if(n)n.style.viewTransitionName='shot'});t.ready.catch(()=>{});t.finished.finally(()=>{if(n)n.style.viewTransitionName=''})}
 const links=(r=document)=>$$('[data-link]',r).forEach(a=>{a.href=LINKS[a.dataset.link];if(a.dataset.link!=='mail'){a.target='_blank';a.rel='noopener'}});
@@ -127,11 +135,11 @@ function releaseStudy(){
  $$('.film',st).forEach(el=>io.unobserve(el));
  $$('[data-r]',st).forEach(el=>ro.unobserve(el));
 }
-function paint(id){releaseStudy();const list=Data.apps.some(a=>a.id===id)?Data.apps:W,i=list.findIndex(w=>w.id===id),w=list[i],n=list[(i+1)%list.length];open=id;st.innerHTML=opts.layout(w,n);settle();st.setAttribute('aria-label',w.title);document.title=w.title+' | '+w.name+' | Priyank Agarwal';nio=prepare(st);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}))}
-async function study(id,el,how){if(open===id)return;const go0=el||document.activeElement;if(!opts.layout){try{await need()}catch{if(how==='load'){location.replace('/#own');return}location.href=path(id);return}if(open)return}back=go0;if(!st){st=document.createElement('div');st.className='st';st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');document.body.append(st);
+function paint(id){releaseStudy();const list=Data.apps.some(a=>a.id===id)?Data.apps:W,i=list.findIndex(w=>w.id===id),w=list[i],n=list[(i+1)%list.length];open=id;st.innerHTML=opts.layout(w,n);settle();st.setAttribute('aria-label',w.title);$('#reading-copy')?.remove();updateHead(w);nio=prepare(st);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}))}
+async function study(id,el,how){if(open===id)return;const go0=el||document.activeElement;if(!opts.layout){try{await need()}catch{if(how==='load'){return}location.href=path(id);return}if(open)return}back=go0;if(!st){st=document.createElement('div');st.className='st';st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');document.body.append(st);
     st.addEventListener('click',e=>{if(e.target.closest('[data-x]'))leave();const n=e.target.closest('[data-n]');if(n){e.preventDefault();snd.hush();snd.ui('open');const c=n.matches('.nxt')&&$('.t',n);swap(()=>{paint(n.dataset.n);history.replaceState({...history.state,q:n.dataset.n},'',path(n.dataset.n))},c||null,c?()=>$('.lead',st):null)}const g=e.target.closest('.pl img')||e.target.closest('.utility-study .pl button,button[data-zoom]')?.querySelector('img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)})}
   const t=opts.tile&&opts.tile(id),sw=how==='load'?f=>f():swap;if(how!=='load'){snd.hush();snd.ui('open')}sw(()=>{st.classList.add('open');paint(id);document.body.classList.add('lock');const p=$('#page');if(p)p.inert=true},seen(t),()=>$('.lead',st));st.focus({preventScroll:true});if(how==='load')history.replaceState({q:id,deep:!(history.state&&history.state.q&&!history.state.deep)},'');else if(how!=='pop')history.pushState({q:id},'',path(id))}
-function shut(){if(!open)return;free();const id=open;open=null;document.dispatchEvent(new Event('q-home'));document.title=HOME0;releaseStudy();snd.ui('close');const lead=seen($('.lead',st)),t=opts.tile&&opts.tile(id);swap(()=>{st.scrollTop=0;st.innerHTML='';st.classList.remove('open');document.body.classList.remove('lock');const p=$('#page');if(p)p.inert=false},lead,()=>seen(t));back&&back.focus&&back.focus({preventScroll:true});document.dispatchEvent(new Event('q-shut'))}
+function shut(){if(!open)return;free();const id=open;open=null;document.dispatchEvent(new Event('q-home'));updateHead();releaseStudy();snd.ui('close');const lead=seen($('.lead',st)),t=opts.tile&&opts.tile(id);swap(()=>{st.scrollTop=0;st.innerHTML='';st.classList.remove('open');document.body.classList.remove('lock');const p=$('#page');if(p)p.inert=false},lead,()=>seen(t));back&&back.focus&&back.focus({preventScroll:true});document.dispatchEvent(new Event('q-shut'))}
 function leave(){if(document.documentElement.dataset.app){location.href='/#own';return}const s=history.state;if(s&&s.q&&!s.deep){history.back();return}shut();history.pushState(null,'','/')}
 addEventListener('popstate',e=>{const q=e.state&&e.state.q;if(document.documentElement.dataset.app)return;if(!q)shut();else if(open&&open!==q)paint(q);else if(!open)study(q,null,'pop')});
 function zoom(g){const z=document.createElement('div');z.className='zm';z.innerHTML='<img src="'+(g.dataset.src||g.currentSrc||g.src)+'" alt="">';document.body.append(z);z.offsetWidth;z.classList.add('on');const x=()=>{removeEventListener('keydown',k,true);z.classList.remove('on');setTimeout(()=>z.remove(),280)},k=e=>{if(e.key==='Escape'){e.stopPropagation();x()}};addEventListener('keydown',k,true);z.onclick=x;const r=g.getBoundingClientRect(),b=z.firstChild,q=b.getBoundingClientRect();if(g.dataset.full){const full=new Image();full.src=g.dataset.full;full.decode().then(()=>{if(z.isConnected)b.src=full.src}).catch(()=>{})}calm||b.animate([{transform:'translate('+(r.x+r.width/2-q.x-q.width/2)+'px,'+(r.y+r.height/2-q.y-q.height/2)+'px) scale('+r.width/q.width+')'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}

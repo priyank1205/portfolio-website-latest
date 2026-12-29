@@ -15,7 +15,8 @@ Plain HTML, CSS and JavaScript with no dependencies.
    - `src/css/tokens.css`: every colour, size, shadow and movement
    - `src/css/`: the rest of the styles
 2. Run `node src/build.mjs`. It writes `index.html`, the case study pages in `projects/`, and the scripts in `assets/site/`.
-3. Commit both the source and the built files, then push to `master`.
+3. Run `node src/check-seo.mjs` to verify the sitemap, metadata and readable project content. The build generates `sitemap.xml` from the public projects. Keep the longer Mega Poker page unlinked and marked `noindex`.
+4. Commit both the source and the built files, then push to `master`.
 
 How the design works, and how to add a case study, is in `src/DESIGN.md`. Open `src/styles.html` to see the tokens.
 
