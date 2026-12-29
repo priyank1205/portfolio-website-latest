@@ -784,7 +784,8 @@ const ic=d=>'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="'+d
 const ROM='I II III IV V VI VII VIII IX X XI'.split(' ');
 
 /* ---------- the shelf: twelve books, one facing you ---------- */
-const book=(b,i,live)=>{const T=live?'button':'span';return'<'+T+' data-i="'+i+'" style="--c:'+b.c+';--dx:'+(i-5)+';--sg:'+Math.sign(i-5)+';--a:'+Math.abs(i-5)+'"'+(live?' data-mute aria-label="Open '+b.n+', '+b.m+(b.m>1?' maps':' map')+'"':'')+'><span class="at-f"><span class="at-bk"></span><span class="at-fe"></span><span class="at-cv"><span class="at-sp"></span><img src="'+Data.url((i===5?'fit':'edge')+'-at-b'+i)+'" fetchpriority="'+(i===5?'high':'low')+'" alt="" draggable="false"><span class="at-dm"></span></span></span></'+T+'>'};
+const mind='/assets/site/atlas-mind.webp 1x, '+Data.url('fit-at-b5')+' 1.5x';
+const book=(b,i,live)=>{const T=live?'button':'span';return'<'+T+' data-i="'+i+'" style="--c:'+b.c+';--dx:'+(i-5)+';--sg:'+Math.sign(i-5)+';--a:'+Math.abs(i-5)+'"'+(live?' data-mute aria-label="Open '+b.n+', '+b.m+(b.m>1?' maps':' map')+'"':'')+'><span class="at-f"><span class="at-bk"></span><span class="at-fe"></span><span class="at-cv"><span class="at-sp"></span><img '+(i===5?'srcset="'+mind+'" ':'')+'src="'+Data.url((i===5?'fit':'edge')+'-at-b'+i)+'" fetchpriority="'+(i===5?'high':'low')+'" alt="" draggable="false"><span class="at-dm"></span></span></span></'+T+'>'};
 const shelf=live=>'<span class="atz"'+(live?' role="group" aria-label="The eleven atlases"':' role="img" aria-label="Eleven illustrated book covers from The Atlases, one facing you"')+'><span class="at-s">'+BK.map((b,i)=>book(b,i,live)).join('')+'</span></span>';
 /* p is which book faces you, as a decimal. Everything else follows from the distance to it. */
 function rack(el,p0,o){const s=$('.at-s',el),bs=[...s.children],N=bs.length;let p=p0,v=0,to=p0,raf=0,last=0;const slim=()=>o.slim||el.offsetWidth<=560;

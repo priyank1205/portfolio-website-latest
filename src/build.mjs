@@ -33,7 +33,7 @@ const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(
 const fill=(s,v)=>s.replace(/\{\{h1:(.*?)\}\}/g,(_,h)=>D.words(h)).replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{if(!(k in v))throw Error('missing '+k);return v[k]});
 const body=rd('body.html').trim(),esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 const page=(file,v,content=body)=>fs.writeFileSync(R+'/'+file,stamp(fill(rd('shell.html').replace('{{body}}',()=>content),{...V,...v})).trim()+'\n');
-const covers={atlas:['fit-at-b5'],kp:['kp-next'],port:['fit-pw-overview'],wiz:['fit-wiz-colour-dark'],etymo:['fit-app-etymo','fit-etymo-coffee','fit-etymo-avatar'],chords:['ac-cover']};
+const covers={kp:['kp-next'],port:['fit-pw-overview'],wiz:['fit-wiz-colour-dark'],etymo:['fit-app-etymo','fit-etymo-coffee','fit-etymo-avatar'],chords:['ac-cover']};
 const meta=w=>{const m=D.metadata(w);return {...m,title:esc(m.title),desc:esc(m.desc)}};
 page('index.html',{attrs:'',...meta(),preload:''});
 // Keep the home transition available without embedding a second document in the project markup.
@@ -60,12 +60,13 @@ for(const w of [...D.W,...D.apps]){
  const app=key&&put(key+'.js',instrument+script);
  const panelLink=panel?'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="'+panel+'">':'';
  const extra=app?' data-app="'+app+'"':'';
- const first={etymo:['etymo-m-main','etymo-d-main'],piano:['lp-m-daily','lp-d-daily'],tank:['tank-m-ask','tank-d-ask']}[key]||[];
  // Match each responsive preload to the source that the browser will display.
  const responsive={piano:['lp-nocturne'],body:['body-cutlayers','body-cutbones'],yt:['yt-moon']}[key]||[];
  const variants=responsive.map(n=>['compact-'+n,(key==='body'?'fit-':'')+n]);
- if(first.length&&key!=='piano')variants.push(first);
- const early='<link rel="preload" as="script" href="'+V['site.js']+'">'+
+ if(key==='tank')variants.push(['tank-m-ask','tank-d-ask']);
+ // The shelf uses a 304px cover on standard displays and 456px on dense displays.
+ const book=key==='atlas'?'<link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/site/atlas-mind.webp 1x, '+D.url('fit-at-b5')+' 1.5x">':'';
+ const early=book+'<link rel="preload" as="script" href="'+V['site.js']+'">'+
   (app?'<link rel="preload" as="script" href="'+app+'">':'')+
   variants.map(pair=>pair.map((name,i)=>'<link rel="preload" as="image" fetchpriority="high" media="'+(i?'(min-width:761px)':'(max-width:760px)')+'" href="'+D.url(name)+'">').join('')).join('')+
   (covers[w.id]||(!key?[D.F[w.id].s[0][0]]:[])).map(name=>'<link rel="preload" as="image" fetchpriority="high" href="'+D.url(name)+'">').join('');

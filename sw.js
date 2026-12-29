@@ -2,8 +2,9 @@
 // requests continue through the browser. No install-time media downloads.
 const urls=new Set([
  "/assets/site/atlas-219.woff2?v=156e5b03d4a2",
+ "/assets/site/atlas-mind.webp?v=0ce6e8b5ef23",
  "/assets/site/atlas.css?v=8b49fad704a3",
- "/assets/site/atlas.js?v=8081b30551f7",
+ "/assets/site/atlas.js?v=528c50e1e660",
  "/assets/site/body.css?v=651fdf239b13",
  "/assets/site/body.js?v=492dbe84d241",
  "/assets/site/chords-202.woff2?v=fa5644c5dc9e",
