@@ -97,7 +97,7 @@
 
 /* next */
 /* the study is a sheet, and it ends. What comes next sits on a different ground, underneath */
-.st{background:var(--ground)}.pg0{position:relative;z-index:3;background:var(--bg);padding-bottom:clamp(88px,13vh,136px)}.lng{margin:88px 0 0;color:var(--soft)}
+.st{background:var(--ground)}.pg0{position:relative;z-index:3;background:var(--bg);padding-bottom:clamp(88px,13vh,136px)}
 .nxt{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6);width:100%;height:min(560px,68vh);min-height:400px;padding:0 max(var(--pad),calc((100% - var(--w))/2));overflow:hidden;isolation:isolate}.nxt.pinned{position:sticky;bottom:0;z-index:1}
 .nxt>.gl{z-index:-1;opacity:calc(.3 + .7*var(--light,0))}
 .nxt>.nx0,.nxt>.t{translate:0 calc((1 - var(--k,0))*34px);opacity:calc(.2 + .8*var(--k,0))}
@@ -129,7 +129,7 @@
 .pr2{gap:10px}.pr2 img{width:48.500%;border-radius:var(--r-m)}.cs .post,.cs .dlg{aspect-ratio:.72}.xp{height:80%}.dl{height:74%}
 .cs .flip:has(.hdl){aspect-ratio:auto;height:auto;padding:26px 14px 20px;gap:var(--s-4)}.flip:has(.hdl) .fr2{width:100%}
 .md3{margin-bottom:36px}.md3 p{grid-template-columns:1fr;font-size:var(--t-text);padding:14px 0}.md3 p:first-child{display:none}.mba p:not(:first-child) span:not(:first-child){display:grid;grid-template-columns:58px 1fr}.mba p span:nth-child(2)::before{content:"Before"}.mba p span:nth-child(3)::before{content:"After"}.mba span::before{color:var(--soft)}
-.lng{margin-top:56px}.pg0{padding-bottom:76px}.nxt{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;height:600px;padding-top:52px}.nx0{align-self:start;gap:10px;font-size:15px}.nx1{font-size:29px}.nxt .t>.o{margin-top:40px}.nxt .film.ph{width:210px}.nxt .film.wn{width:135%}.st>.melt{--mh:76px}}
+.pg0{padding-bottom:76px}.nxt{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;height:600px;padding-top:52px}.nx0{align-self:start;gap:10px;font-size:15px}.nx1{font-size:29px}.nxt .t>.o{margin-top:40px}.nxt .film.ph{width:210px}.nxt .film.wn{width:135%}.st>.melt{--mh:76px}}
 
 .st .top a{padding:10px 0;color:inherit}
 .app-next{color:inherit;text-decoration:none}
