@@ -117,11 +117,11 @@ void main(){ vec4 t=texture(g,uv*.5+.5); vec2 v=vec2(uv.x*aspect,uv.y); vec2 q=(
   float sh=1.; if(base>-.1){ vec3 lt=L-n*base; vec2 st=lt.xy*.052/float(16); float rise=max(base,.03)*.052/16.; for(int i=1;i<=16;i++){ vec2 w=(v+st*globe.z*float(i))/vec2(aspect,1.); float hh=texture(g,w*.5+.5).z; if(hh<-5.) break; float over=hh-(t.z+rise*float(i)+.0006); sh=min(sh,1.-smoothstep(0.,.0035,over)); } }
   float I=max(mu0,0.)/(max(mu0,0.)+mu)*2.; I=mix(I,max(mu0,0.),.45)*day*mix(.12,1.,sh);
   vec3 c=t.w*(I*1.32*tint+shine*vec3(.32,.42,.62)*(.35+.65*nz)); c=1.-exp(-c*1.35); c=pow(c,vec3(1.12))*1.12; float edge=smoothstep(1.,1.-.006/globe.z,sqrt(r2)); o=vec4(c*edge,edge); }`;
-const shader = (gl, type, src) => {
+const shader = (gl, type, src, parallel=false) => {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+  if (!parallel && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
   return s;
 };
 /* A view of the Moon on a canvas. site: [lat, lon] to look at; globe: [x, y, radius] in half
@@ -255,7 +255,9 @@ function moonPhase(date = new Date()) {
 // The Moon behind the words. The whole ground is worked out once, on a map, so the globe can
 // turn, light up and be flown into at the cost of one picture. The same light goes everywhere:
 // the Sun stands where your pointer is.
-const SKY_W = 4096, SKY_H = 2048, SKY_ROWS = 64;
+// A 2K map covers the visible circumference on smaller displays.
+const SKY_W = typeof matchMedia==='function'&&matchMedia('(max-width: 600px) and (max-resolution: 2.5dppx)').matches?2048:4096;
+const SKY_H=SKY_W/2, SKY_ROWS=SKY_W/64;
 const SKY_MAP = GROUND.slice(0, GROUND.indexOf('void main()')).replace(
   '(fbm(p*3.2)-.5)*.34+(fbm(p*11.+3.)-.5)*.13',
   '(fbm(p*2.6+2.)-.5)*.62+(fbm(p*8.+3.)-.5)*.3+(fbm(p*27.)-.5)*.07',
@@ -306,7 +308,7 @@ precision highp float; in float w; in float r; out vec4 o; void main(){ float d=
 /* A sky on a canvas that fills its parent. to() asks for a view and it glides there.
    x, y, z: where the globe sits and its radius, in half heights. sun: degrees round from
    behind (0 is a new Moon, 180 a full one); lift: how high it stands. */
-function createSky(host, stops, { calm = false } = {}) {
+async function createSky(host, stops, { calm = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'wk-sky';
   canvas.setAttribute('aria-hidden', 'true');
@@ -314,21 +316,30 @@ function createSky(host, stops, { calm = false } = {}) {
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
   gl.getExtension('OES_texture_float_linear');
   host.prepend(canvas);
-  const make = (f, v = VERT) => {
+  const parallel=gl.getExtension('KHR_parallel_shader_compile');
+  const make = (f, v = VERT, asyncLink=false) => {
     const p = gl.createProgram();
-    gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, v));
-    gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, f));
+    gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, v, asyncLink));
+    gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, f, asyncLink));
     gl.bindAttribLocation(p, 0, 'p');
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    if (!asyncLink && !gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
     return p;
   };
+  // Checking link status immediately can block scrolling while the GPU compiles.
+  const ground=make(SKY_MAP,VERT,true),sky=make(SKY,VERT,true);
+  for(const program of [ground,sky]){
+    do{
+      await new Promise(requestAnimationFrame);
+      if(!host.isConnected||gl.isContextLost())return null;
+    }while(parallel&&!gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR));
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const ground = make(SKY_MAP),
-    tex = gl.createTexture(),
+  const tex = gl.createTexture(),
     fb = gl.createFramebuffer(),
     at = (p, n) => gl.getUniformLocation(p, n),
     levels = Math.floor(Math.log2(SKY_W)) + 1;
@@ -349,8 +360,7 @@ function createSky(host, stops, { calm = false } = {}) {
   gl.uniform4fv(at(ground, 'pits'), CRATERS.flatMap(([a, b, r]) => [...dirOf(a, b), r * rad]));
   gl.uniform1fv(at(ground, 'rays'), CRATERS.map((c) => c[3]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const sky = make(SKY),
-    U = Object.fromEntries(
+  const U = Object.fromEntries(
       [
         'turn',
         'globe',
@@ -744,6 +754,11 @@ const LOOK_LIGHTS = {
 const YT=window.YT=(()=>{const X=EXT,D=X.data,made={};let n=0;
 // Let the browser chain vertical gestures to the portfolio. The demos can still
 // scroll programmatically to a playing chapter or an opened explanation.
+let panelSource;
+function getPanelSource(){
+ if(!X.panel||X.js)return;
+ return panelSource??=fetch(X.panel).then(r=>{if(!r.ok)throw Error('Panel unavailable');return r.json()}).then(data=>Object.assign(X,data));
+}
 const pageScroll='.yt-accordion-body,.yt-live-scroll,.yt-la-more{overflow-y:hidden!important}';
 const doc=(cfg)=>'<!DOCTYPE html><html dark lang="en"><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;height:100%;overflow:hidden;font:14px/20px Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}#movie_player{position:absolute;left:-4000px;width:600px;height:400px}#secondary{padding:'+(cfg.pad||0)+'px;width:100%;box-sizing:border-box}#secondary .yt-timestamps-container{margin:0!important}html:not(.ready) #secondary{opacity:0}'+(cfg.css||'')+'</style><style>'+X.css+pageScroll+'</style></head><body><div id="movie_player"><video id="v" muted></video></div><div id="secondary"></div><script>window.__cfg=parent.YT.cfg('+cfg.key+')<\/script><script>window.chrome={runtime:{lastError:null,onMessage:{addListener(){}},sendMessage:(m,cb)=>window.__say?window.__say(m,cb):cb&&cb({skin:__cfg.skin||"quiet",theme:"system",summaryLength:__cfg.length||"standard",providerReady:true,asidePlace:"panel",asideStyle:"word",asideMet:true,asidePictures:false})}}<\/script>'+X.js.map(s=>'<script>'+s+'<\/script>').join('')+'<script>'+X.frame+';boot()<\/script></body></html>';
 const later=(h,go)=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();go()}},{root:h.closest('.st'),rootMargin:'700px'});o.observe(h)};
@@ -751,13 +766,29 @@ const later=(h,go)=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting
 function panel(host,o={}){o={w:402,h:560,state:'done',skin:'quiet',...o};const key=++n,f=document.createElement('iframe');
  const cfg=made[key]={...o,key,data:{...(o.demo==='french'?D.french:D.tour),...(o.text?{text:o.text}:{})},pics:X.pics,estimates:D.estimates,wait:{drafts:D.drafts,shape:D.tour.shape,words:D.tour.words},highlights:o.short?D.highlights:undefined};
  host.classList.add('ytp');if(o.theme==='light')host.classList.add('day');host.style.setProperty('--ratio',o.w+'/'+o.h);f.title=o.title||'Timestamped Summary panel, live';f.setAttribute('scrolling','no');if(o.inert){f.tabIndex=-1;f.inert=true;f.setAttribute('aria-hidden','true')}
- f.style.width=o.w+'px';f.style.height=o.h+'px';host.append(f);
- const size=()=>{const k=host.clientWidth/o.w;if(k)f.style.transform='scale('+k+')'};size();new ResizeObserver(size).observe(host);
+ f.style.width=o.w+'px';f.style.height=o.h+'px';
+ const size=()=>{const k=host.clientWidth/o.w;if(k)f.style.transform='scale('+k+')'};new ResizeObserver(size).observe(host);
  return new Promise(res=>{addEventListener('message',function on(e){if(e.source===f.contentWindow&&e.data&&e.data.yt===key){removeEventListener('message',on);host.classList.add('in');const P=f.contentWindow.P;P.frame=f;res(P)}});
-  const go=()=>{f.srcdoc=doc(cfg)};if(o.now)go();else later(host,go)})}
+  const go=async()=>{
+   try{await getPanelSource()}catch{panelSource=null;host.textContent='Could not load the panel. Reload to try again.';return}
+   if(!host.isConnected)return;
+   size();f.srcdoc=doc(cfg);host.append(f);
+  };if(o.now)go();else later(host,go)})}
 return{panel,D,cfg:k=>made[k]}})();
 /* The Moon the extension draws for its first run, standing in for NASA's film. */
-const Moon=(host,o={})=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,S=YT.D.tour.stops,sky=createSky(host,S,{calm});if(!sky)return null;sky.to({x:0,y:0,z:.8,stars:1,shine:.03,sun:122,lift:.42,...o.view},true);
+// The poster is already visible. Initialize WebGL on a separate frame, and
+// remember any jump or resize the visitor makes before the sky is ready.
+const Moon=(host,o={})=>{
+ let active,time,view;
+ requestAnimationFrame(async()=>{
+  if(!host.isConnected)return;
+  active=await startMoon(host,o);
+  if(view)active?.sky.to(...view);
+  if(time!=null)active?.at(time);
+ });
+ return {at(t){time=t;active?.at(t)},sky:{to(...args){view=args;active?.sky.to(...args)}}};
+};
+const startMoon=async(host,o={})=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,S=YT.D.tour.stops,sky=await createSky(host,S,{calm});if(!sky)return null;sky.to({x:0,y:0,z:.8,stars:1,shine:.03,sun:122,lift:.42,...o.view},true);
  let i=-1;const at=t=>{let k=-1;S.forEach((s,j)=>{if(t+.25>=s.sec)k=j});if(k===i)return;i=k;if(k<0){sky.aim(-1);return}sky.aim(k);const polar=Math.abs(S[k].lat)>70;if(!o.still)sky.to({sun:polar?104:o.view&&o.view.sun||122})};
  sky.ready.then(()=>host.classList.add('lit'));
  new IntersectionObserver(e=>sky.rest(!e[0].isIntersecting),{rootMargin:'60px'}).observe(host);return{sky,at}};
@@ -768,7 +799,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const GH='https://github.com/priyank1205/youtube-timestamped-summary',DL=GH+'/releases/latest';
 const glow=(el,pal,o={})=>{const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const s={pal,a:.8,w:.48,h:.52,x:.5,y:.5,...o};c._s=s;return Light.add(c,()=>({fields:[{pal:s.pal,x:s.x,y:s.y,w:s.w,h:s.h,a:s.a,seed:o.seed||2,sg:o.sg||1}]}))};
 const im=n=>'<img src="'+IMG[n]+'" alt="" draggable="false">';
-const OBJ='<span class="yto"><span class="moon">'+im('moon')+'</span><span class="bar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.500 2.200v11.600L13.500 8z"/></svg><span class="tl"></span><span class="tm">2:06</span></span><span class="pw"><span class="ytp day" style="display:block"></span></span></span>';
+const moonArt='<picture><source media="(max-width:760px)" srcset="'+Data.url('compact-yt-moon')+'">'+im('moon')+'</picture>';
+const OBJ='<span class="yto"><span class="moon">'+moonArt+'</span><span class="bar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.500 2.200v11.600L13.500 8z"/></svg><span class="tl"></span><span class="tm">2:06</span></span><span class="pw"><span class="ytp day" style="display:block"></span></span></span>';
 /* The Moon and the panel share one clock */
 const PLACES=YT.D.tour.stops;
 function object(el,{live,tour,h=620,look={}}={}){const T=PLACES.map(s=>s.sec),E=YT.D.tour.seconds,mk=[0,...T],tl=$('.tl',el),tm=$('.tm',el);tl.innerHTML=mk.map((s,i)=>'<i style="--f:'+((mk[i+1]||E)-s)+'"></i>').join('');const seg=$$('i',tl),line=t=>{seg.forEach((s,i)=>s.style.setProperty('--p',Math.max(0,Math.min(1,(t-mk[i])/((mk[i+1]||E)-mk[i])))));tm.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};line(128);
@@ -837,7 +869,7 @@ const page=()=>'<div class="hd"><div><h1>Read the video before you watch it</h1>
 +sc('The landing page','I put the download, setup instructions and common questions together for people ready to try the extension.')+'<figure><button class="pl tolp" id="s-land" data-go="land" aria-label="See the landing page"><span class="o"><span class="lpv">'+im('land')+'</span></span></button><figcaption><button class="cap-b go" data-go="land">See the landing page ↗</button></figcaption></figure>';
 const dl='<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 2.500v8M5 7.500l3.500 3.500L12 7.500M3 14h11"/></svg>',get=(c='')=>'<a class="btn '+c+'" href="'+DL+'" target="_blank" rel="noopener">'+dl+(c?'Download':'Download for Chrome')+'</a>',card=(id,b,l)=>'<figure><div class="t" id="'+id+'"><div class="pw"><div class="ytp"></div></div></div><figcaption><b>'+b+'</b>'+l+'</figcaption></figure>';
 const landing=()=>'<div class="lt"><button data-go="study" class="bn" aria-label="Back to case study">'+im('icon')+'Back to case study</button><span class="r"><a class="s" href="'+GH+'" target="_blank" rel="noopener">GitHub</a>'+get('sm')+'</span></div><div class="lp"><div class="lh"><h1>Read the video <em class="it2">before</em> you watch it</h1><p>Get a timestamped summary beside any captioned YouTube video. Click a line to jump straight to that moment.</p><div class="hero-actions">'+get()+'<button class="install-link">How to install <span aria-hidden="true">↓</span></button></div><small>Free and open source · Chrome, Edge, Brave and Arc</small></div>'
-+'<div class="stg" id="l-stage"><div class="moon"></div><div class="plc" aria-live="polite"><b>Tycho Crater</b><span>Tour of the Moon</span></div><div class="pw"><div class="ytp"></div></div><div class="plr"><button class="pp0" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M4 2.500h3v11H4zM9.500 2.500h3v11h-3z"/></svg></button><div class="chs"></div><span class="tm">2:06 / 4:56</span></div></div><div class="cpn"><span>Jump to a crater from the summary or the timeline.</span><span>Lunar simulation based on NASA’s Tour of the Moon.</span></div>'
++'<div class="stg" id="l-stage"><div class="moon">'+moonArt+'</div><div class="plc" aria-live="polite"><b>Tycho Crater</b><span>Tour of the Moon</span></div><div class="pw"><div class="ytp"></div></div><div class="plr"><button class="pp0" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M4 2.500h3v11H4zM9.500 2.500h3v11h-3z"/></svg></button><div class="chs"></div><span class="tm">2:06 / 4:56</span></div></div><div class="cpn"><span>Jump to a crater from the summary or the timeline.</span><span>Lunar simulation based on NASA’s Tour of the Moon.</span></div>'
 +'<section class="ls0"><h2 class="h2">Skim the key ideas. <span class="s">Then watch the part you came for.</span></h2><div class="fg">'
 +card('l-take','Takeaways','Choose how long you have to read, from ten seconds to a few minutes.')+card('l-wait','Start reading right away','Points arrive as your AI writes them, and each one is ready to press.')
 +card('l-short','The short version','YouTube plays the moments that matter, in order, and skips the rest.')+card('l-detail','Three levels of detail','See how many points you will get before you ask.')+card('l-aside','Names in context','Tap a name for background. A label tells you when the explanation comes from AI.')+'</div></section>'
@@ -970,7 +1002,7 @@ land(){const S=$('#l-stage'),T=PLACES,end=YT.D.tour.seconds,phone=matchMedia('(m
  };
  LOOKS.forEach(([k])=>{
   const el=$('#k-'+k+' .ytp');
-  YT.panel(el,{now:k==='marker',skin:k,prefs:{pen:'yellow'},theme:'light',h:538,fill:1,time:61,inert:1}).then(()=>illuminate(el))
+  YT.panel(el,{skin:k,prefs:{pen:'yellow'},theme:'light',h:538,fill:1,time:61,inert:1}).then(()=>illuminate(el))
  });
  $('#l-mode').setAttribute('aria-label','Panel appearance');
  press('l-mode',n=>{dark=!!n;$$('.specimen .ytp.in').forEach(illuminate)});
@@ -991,23 +1023,38 @@ land(){const S=$('#l-stage'),T=PLACES,end=YT.D.tour.seconds,phone=matchMedia('(m
 
 document.addEventListener('q-paint',e=>{
  if(e.detail!=='yt')return;
- const study=document.querySelector('.st');
- study.id='study';
  made.study();
- const land=document.createElement('div');
- land.className='st';land.id='land';land.tabIndex=-1;
+ if(!$('#land'))mountViews($('.st'));
+});
+function mountViews(study,loadStudy){
+ study.id='study';
+ const preview=$('#reading-copy');
+ const land=preview||document.createElement('div');
+ land.classList.add('st');land.id='land';land.tabIndex=-1;
  land.setAttribute('role','dialog');land.setAttribute('aria-modal','true');land.setAttribute('aria-label','YouTube Summary landing page');
- document.body.append(land);
- let last;
+ if(!preview)document.body.append(land);
+ else land.before(study);
+ let last,started=false;
  const show=()=>{
   const active=location.hash==='#landing-page';
-  if(active&&!land.children.length){
-   land.innerHTML=landing();
+  if(active&&!started){
+   started=true;
+   land.classList.add('open');
+   if($('.lp',land)){
+    const fragment=document.createElement('template');
+    fragment.innerHTML=landing();
+    const rows=$('.lp',fragment.content);
+    $('.lp',land).append(...[...rows.children].slice($('.lp',land).childElementCount));
+   }else land.innerHTML=landing();
    made.land();
    Q.prepare(land);
   }
   study.inert=active;
   land.classList.toggle('open',active);
+  if(!active&&loadStudy){
+   loadStudy();loadStudy=null;
+   study.focus({preventScroll:true});
+  }
   if(active){land.scrollTop=0;land.focus()}else if(last)last.focus({preventScroll:true});
   Light.touch();
  };
@@ -1026,7 +1073,7 @@ document.addEventListener('q-paint',e=>{
   if(e.key==='Escape'&&land.classList.contains('open')){e.stopPropagation();closeLanding()}
  },true);
  show();
-});
-return {page};
+}
+return {page,landing,mountViews};
 
 })();

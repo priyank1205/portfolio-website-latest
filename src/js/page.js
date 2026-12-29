@@ -50,11 +50,6 @@ Q.page.then(()=>idle(rest));
 }
 /* a case study address opens straight into it */
 const id=rs.open;
-// Avoid flashing the text layout during a fast load. Keep it usable on slow connections.
-if(id){
- const copy=$('#reading-copy');
- if(copy){copy.hidden=true;setTimeout(()=>copy.hidden=false,350)}
-}
 if(!id)home();
 else if(!rs.app)document.addEventListener('q-home',home,{once:true});
 if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
@@ -65,3 +60,8 @@ const go=()=>idle(()=>{idle(()=>Q.snd.ready());
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);
 })();
+
+// Let the first page finish before enabling the versioned static asset cache.
+if('serviceWorker' in navigator && location.hostname==='priyank.design'){
+ Q.page.then(()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})).catch(()=>{});
+}

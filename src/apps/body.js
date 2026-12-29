@@ -1,10 +1,14 @@
 const AppStudy=(()=>{
 // Two renders from the atlas, with the same camera and different layer settings.
+function layer(name,cls){
+ const small='compact-body-'+name;
+ return `<picture><source media="(max-width:760px)" srcset="${Data.url(small)}">${Data.now('fit-body-'+name,cls,'fetchpriority="high"')}</picture>`;
+}
 function cutaway(){
  return `<figure><div class="pl lead lb-lead">
   <div class="lb-view">
    <div class="lb-scene" role="img" aria-label="A view of the chest with the lungs and heart visible on the left and the same rib cage on the right">
-    ${Data.now('fit-body-cutbones','lb-bones')}${Data.now('fit-body-cutlayers','lb-chest','fetchpriority="high"')}
+    ${layer('cutbones','lb-bones')}${layer('cutlayers','lb-chest')}
    </div>
    <div class="lb-key" aria-hidden="true"><span>Chest</span><span>Skeleton</span></div>
    <input type="range" min="0" max="100" value="58" aria-label="Reveal the chest over the skeleton" aria-describedby="lb-help">

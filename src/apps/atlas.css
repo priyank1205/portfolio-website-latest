@@ -129,3 +129,7 @@
 .at-rf{--u:min(100cqw/390,100cqh/446)}.at-spd{width:calc(var(--u)*296);height:calc(var(--u)*372);margin-top:calc(var(--u)*44)}.at-pa,.at-hg{left:0}.at-in{display:none}.at-pa{border-radius:calc(var(--u)*5)}.at-pc{padding-top:calc(var(--u)*24);inset:0 0 calc(var(--u)*54)}.at-pc h3{font-size:calc(var(--u)*32)}.at-pc h3.pr{font-size:calc(var(--u)*26)}.at-pc p{font-size:calc(var(--u)*16.500)}.cs .pl .at-en{min-height:calc(var(--u)*41);font-size:calc(var(--u)*17.500);padding:calc(var(--u)*5) 0}.at-nv{bottom:calc(var(--u)*5)}.cs .pl .at-nv button{width:calc(var(--u)*48);height:calc(var(--u)*48)}.cs .pl .at-cl{right:calc(50% - var(--u)*150);top:calc(var(--u)*6);height:calc(var(--u)*42)}
 .cs .pl.lead.atl{aspect-ratio:.86!important}}
 @media (prefers-reduced-motion:reduce){.at-cv,.at-f,.at-pt li,.at-gw,.at-gw path,.at-gn,.at-gc{transition:none!important}}
+
+/* The first frame uses the same rack spacing as the interactive shelf. */
+#reading-copy .at-s>*{--wide:57;--extra:126;--angle:54deg;--d:clamp(0,(var(--a) - 1)*.035,.2);z-index:calc(100 - var(--a)*4);transform:translate3d(calc((var(--dx)*var(--wide) + var(--sg)*var(--extra))*var(--u)),0,calc((-96*min(var(--a),1) - max(0,var(--a) - 1)*17)*var(--u))) rotateY(calc(-1*var(--sg)*var(--angle)))}
+@container (max-width:560px){#reading-copy .at-s>*{--wide:31;--extra:74;--angle:56deg}}

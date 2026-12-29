@@ -174,7 +174,7 @@
  .cs .pl.pf-technique .pf-options button{padding:0;font-size:clamp(12px,3.45vw,var(--t-tag))}
  .cs .pl.pf-recover .pf-options button,.cs .pl.pf-lab .pf-options button{padding-inline:clamp(6px,2.3vw,10px)}
  .pf-free{width:min(92%,402px);border-radius:var(--r-l)}
- .pf-dusk{background:linear-gradient(180deg,#06091836 0%,#16132100 30%,#0d1025e6 62%,#151724 84%),url('/assets/site/img/lp-nocturne.webp') 95% 20%/auto 80% no-repeat,#161928;padding:6% 5%}
+ .pf-dusk{background:linear-gradient(180deg,#06091836 0%,#16132100 30%,#0d1025e6 62%,#151724 84%),url('/assets/site/img/compact-lp-nocturne.webp') 95% 20%/auto 80% no-repeat,#161928;padding:6% 5%}
  .pf-brand{font-size:5.6cqw;text-shadow:0 1px 5px #0008}
  .pf-brand svg{width:6.8cqw}
  .pf-name{margin:42% 0 5%}

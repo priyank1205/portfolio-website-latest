@@ -4,7 +4,7 @@ const MAIL='hello@priyank.design',L='/projects/',G='https://github.com/priyank12
 const LINKS={resume:'https://drive.google.com/file/d/0B0y_QT-8mXwgRFhmWEdUWkpKOHc/view?usp=sharing&resourcekey=0-Q4joErTGFsTqmVHZnpbYYw',linkedin:'https://www.linkedin.com/in/priyank1205/',github:'https://github.com/priyank1205/',mail:'mailto:'+MAIL};
 // sizes of every image, filled in by the build
 const Z=/*SIZES*/{};
-const url=n=>'/assets/site/img/'+n+'.webp';
+const url=n=>'/assets/site/img/'+n+'.webp?v='+Z[n][2];
 // an empty picture of the right size holds the place until the real one is needed
 const hold=n=>"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='"+Z[n][0]+"' height='"+Z[n][1]+"'/%3E";
 const src=n=>hold(n)+'" data-src="'+url(n);
@@ -49,12 +49,14 @@ const B=[...apps,
 const JOBS=[['2021 to now','Freelance product designer','Khiladipro, CEDA, Mega Poker'],['2019 to 2021','Product designer','Getmega'],['2018 to 2019','UX designer','Medlife'],['2017','During college','Pakit'],['2014 to 2018','Bachelor of Design','IIT Guwahati']];
 /* ---------- home page markup, written once by the build ---------- */
 const words=(h,n=0)=>h.replace(/<br>|<em[^>]*>.*?<\/em>|[^<\s]+/g,x=>x==='<br>'?x:x.startsWith('<em')?x.replace(/>([^<]*)</,(_,t)=>'>'+t.replace(/\S+/g,w=>'<span class="wd" style="--w:'+n+++'">'+w+'</span>')+'<'):'<span class="wd" style="--w:'+n+++'">'+x+'</span>');
-const card=(w,i)=>'<a class="it" data-r style="--i:'+i%2+'" data-study="'+w.id+'" href="'+L+w.u+'.html"><span class="t" data-id="'+w.id+'"><span class="o">'+film(w.id,'',i?i<2?'':'loading="lazy"':'fetchpriority="high"')+'</span></span><span class="cp"><span class="roll"><span>'+w.name+'<i class="pf">'+w.plat+'</i></span><span aria-hidden="true">'+w.title+'</span></span><span class="s">'+w.year+'</span></span></a>';
-const work=()=>{const k=W.map(card);k.splice(3,0,'<div class="it" data-r style="--i:1"><div class="t" id="uk"><canvas class="gl" aria-hidden="true"></canvas><div class="o"><div id="u" class="ukw" data-mute>'+now('uke','uka','loading="lazy"')+'</div></div></div><p class="cp"><span class="roll"><span>Ukulele</span><span aria-hidden="true">Not a project. Go on, strum it</span></span><span class="s" id="cn">C</span></p></div>');return k.join('')};
+// Choose the smaller artwork only when it provides enough physical pixels.
+const thumb=(n,id,sizes)=>now(n,'','loading="lazy"'+(Z['thumb-'+id]?' srcset="'+url('thumb-'+id)+' '+Z['thumb-'+id][0]+'w, '+url(n)+' '+Z[n][0]+'w" sizes="'+sizes+'"':''));
+const card=(w,i)=>'<a class="it"'+(i>1?' data-r':'')+' style="--i:'+i%2+'" data-study="'+w.id+'" href="'+L+w.u+'.html"><span class="t" data-id="'+w.id+'"><span class="o">'+film(w.id,'',i===1?'srcset="'+url('thumb-sedp')+' 860w, '+url('sedp-hover')+' 1500w" sizes="(max-width:760px) 88vw, min(40vw, 425px)"':i?'loading="lazy"':'fetchpriority="high"')+'</span></span><span class="cp"><span class="roll"><span>'+w.name+'<i class="pf">'+w.plat+'</i></span><span aria-hidden="true">'+w.title+'</span></span><span class="s">'+w.year+'</span></span></a>';
+const work=()=>{const k=W.map(card);k.splice(3,0,'<div class="it" data-r style="--i:1"><div class="t" id="uk"><canvas class="gl" aria-hidden="true"></canvas><div class="o"><div id="u" class="ukw" data-mute>'+thumb('uke','uke','(max-width:760px) 100vw, min(55vw, 610px)').replace('class=""','class="uka"')+'</div></div></div><p class="cp"><span class="roll"><span>Ukulele</span><span aria-hidden="true">Not a project. Go on, strum it</span></span><span class="s" id="cn">C</span></p></div>');return k.join('')};
 const O=B.map(b=>b.id),P={history:1};
 const arrow='<svg class="go" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 8 8 1M2.5 1H8v5.5"/></svg>';
 const things=()=>B.map((b,i)=>{const id=b.id,a=b.u||b.url?'a':'div';
-  return'<'+a+' class="ti" data-id="'+id+'" data-h data-r style="--i:'+(i<2?i:(i-2)%3)+'"'+(b.u?' href="'+L+b.u+'.html"':b.url?' href="'+b.url+'" target="_blank" rel="noopener"':'')+'><span class="t"><span class="o"><span class="ob ob-'+id+(P[id]?' pp':' cd0')+'">'+now(b.art||'o-'+id,'','loading="lazy"')+'</span></span></span><span class="tc"><b>'+b.name+'<i class="pf">'+b.kind+'</i>'+(b.url?arrow:'')+'</b><span class="s">'+b.line+'</span></span></'+a+'>'}).join('');
+  return'<'+a+' class="ti" data-id="'+id+'" data-h data-r style="--i:'+(i<2?i:(i-2)%3)+'"'+(b.u?' href="'+L+b.u+'.html"':b.url?' href="'+b.url+'" target="_blank" rel="noopener"':'')+'><span class="t"><span class="o"><span class="ob ob-'+id+(P[id]?' pp':' cd0')+'">'+thumb(b.art||'o-'+id,id,i<2?'(max-width:760px) calc(100vw - 36px), min(50vw, 530px)':id==='tank'?'(max-width:1020px) 44vw, 280px':'(max-width:760px) 38vw, min(35vw, 264px)')+'</span></span></span><span class="tc"><b>'+b.name+'<i class="pf">'+b.kind+'</i>'+(b.url?arrow:'')+'</b><span class="s">'+b.line+'</span></span></'+a+'>'}).join('');
 const OG={Khiladipro:'kp',CEDA:'sedp','Mega Poker':'mp',Getmega:'gm'},org=t=>t.split(', ').map(x=>OG[x]?'<a data-study="'+OG[x]+'" href="'+L+W.find(w=>w.id===OG[x]).u+'.html">'+x+'</a>':x).join(', ');
 const jobs=()=>JOBS.map(j=>'<li><span class="s">'+j[0]+'</span><span>'+j[1]+'<span class="s">, '+org(j[2])+'</span></span></li>').join('');
 // The build and in-page navigation use the same search and sharing metadata.

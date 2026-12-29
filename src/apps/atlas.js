@@ -784,7 +784,7 @@ const ic=d=>'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="'+d
 const ROM='I II III IV V VI VII VIII IX X XI'.split(' ');
 
 /* ---------- the shelf: twelve books, one facing you ---------- */
-const book=(b,i,live)=>{const T=live?'button':'span';return'<'+T+' data-i="'+i+'" style="--c:'+b.c+'"'+(live?' data-mute aria-label="Open '+b.n+', '+b.m+(b.m>1?' maps':' map')+'"':'')+'><span class="at-f"><span class="at-bk"></span><span class="at-fe"></span><span class="at-cv"><span class="at-sp"></span><img src="'+Data.url('fit-at-b'+i)+'" alt="" draggable="false"><span class="at-dm"></span></span></span></'+T+'>'};
+const book=(b,i,live)=>{const T=live?'button':'span';return'<'+T+' data-i="'+i+'" style="--c:'+b.c+';--dx:'+(i-5)+';--sg:'+Math.sign(i-5)+';--a:'+Math.abs(i-5)+'"'+(live?' data-mute aria-label="Open '+b.n+', '+b.m+(b.m>1?' maps':' map')+'"':'')+'><span class="at-f"><span class="at-bk"></span><span class="at-fe"></span><span class="at-cv"><span class="at-sp"></span><img src="'+Data.url((i===5?'fit':'edge')+'-at-b'+i)+'" fetchpriority="'+(i===5?'high':'low')+'" alt="" draggable="false"><span class="at-dm"></span></span></span></'+T+'>'};
 const shelf=live=>'<span class="atz"'+(live?' role="group" aria-label="The eleven atlases"':' role="img" aria-label="Eleven illustrated book covers from The Atlases, one facing you"')+'><span class="at-s">'+BK.map((b,i)=>book(b,i,live)).join('')+'</span></span>';
 /* p is which book faces you, as a decimal. Everything else follows from the distance to it. */
 function rack(el,p0,o){const s=$('.at-s',el),bs=[...s.children],N=bs.length;let p=p0,v=0,to=p0,raf=0,last=0;const slim=()=>o.slim||el.offsetWidth<=560;
@@ -793,7 +793,15 @@ function rack(el,p0,o){const s=$('.at-s',el),bs=[...s.children],N=bs.length;let 
    b.style.transform='translate3d('+x.toFixed(1)+'px,'+'0px,'+z.toFixed(1)+'px) rotateY('+r.toFixed(2)+'deg)';b.style.setProperty('--d',cl((a-1)*.035,0,.2).toFixed(3));b.style.zIndex=100-Math.round(a*4)})};
  const step=n=>{raf=0;const dt=Math.min(.032,(n-last)/1000);last=n;const f=(to-p)*o.k-v*o.c;v+=f*dt;p+=v*dt;draw();if(Math.abs(to-p)>.0008||Math.abs(v)>.002)kick()};
  const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
- const go=t=>{to=cl(t,0,N-1);if(calm){p=to;v=0;draw()}else kick()};
+ // The angled books use small covers until someone moves one forward.
+ const upgrade=i=>{
+  const img=$('img',bs[i]);
+  if(img.dataset.upgrading||i===5)return;
+  img.dataset.upgrading='1';
+  const full=new Image();full.src=Data.url('fit-at-b'+i);
+  full.decode().then(()=>img.src=full.src).catch(()=>delete img.dataset.upgrading);
+ };
+ const go=t=>{to=cl(t,0,N-1);upgrade(Math.round(to));if(calm){p=to;v=0;draw()}else kick()};
  const size=()=>{U=u();draw()};const ro=new ResizeObserver(size);ro.observe(el);size();
  return{go,get to(){return to},get p(){return p},bs,
   end(){ro.disconnect();cancelAnimationFrame(raf)}}}
@@ -832,7 +840,7 @@ function runShelf(fig,on){const el=$('.atz',fig),r=rack(el,5,{fx:1,gap:57,ex:126
 
 /* ---------- the whole map: eight layers, built up from the bedrock ---------- */
 const GR=D.graph,LY=D.layers,GI=Object.keys(GR),dep=i=>GR[i][2],led=GI.reduce((o,i)=>(dep(i).forEach(d=>(o[d]=o[d]||[]).push(i)),o),{}),walk=(i,f)=>{const S0=new Set(),go=x=>(f(x)||[]).forEach(y=>{if(!S0.has(y)){S0.add(y);go(y)}});go(i);return S0},ED=GI.flatMap(t=>dep(t).map(f=>[f,t])),many=(n,w)=>n+' '+w+(n===1?'':'s');
-const graph=()=>'<div class="atz wd gm" style="--ar:1040/640;--am:400/868" role="group" aria-label="The Product Design map, layer by layer"><div class="at-w"><div class="at-h"><span><small>The Atlas of Design</small><b>Product Design</b></span><p class="at-lg"><i style="--f:#4cc3a0"></i>Stands on<i style="--f:#f0719f"></i>Leads to</p></div><div class="at-vw"><div class="at-gw"><svg aria-hidden="true"></svg></div></div><div class="at-dk"><div class="at-dt" aria-live="polite"></div><div class="at-ls" role="group" aria-label="Layers">'+LY.map((l,i)=>'<button data-mute data-k="'+i+'" aria-label="Layer '+(i+1)+', '+l[0]+'"></button>').join('')+'</div><button class="at-dn" data-mute></button></div></div></div>';
+const graph=()=>'<div class="atz wd gm" style="--ar:1040/640;--am:400/868" role="group" aria-label="The Product Design map, layer by layer"><div class="at-w"><div class="at-h"><span><small>The Atlas of Design</small><b>Product Design</b></span><p class="at-lg"><i style="--f:#4cc3a0"></i>Stands on<i style="--f:#f0719f"></i>Leads to</p></div><div class="at-vw"><div class="at-gw"><svg aria-hidden="true"></svg></div></div><div class="at-dk"><div class="at-dt" aria-live="polite"></div><div class="at-ls" role="group" aria-label="Layers">'+LY.map((l,i)=>'<button data-mute data-k="'+i+'" aria-label="Layer '+(i+1)+', '+l[0]+'"></button>').join('')+'</div><button class="at-dn" data-mute>Continue</button></div></div></div>';
 function runGraph(el,on){const vw=$('.at-vw',el),gw=$('.at-gw',el),svg=$('svg',gw),dt=$('.at-dt',el),bt=$('.at-dn',el),ls=$$('.at-ls button',el),P=156,W=128,RH=79,NH=55,TOP=60;let nar=null,k=-1,t=0,auto=!calm,see=false,pin='',hot='',els={},cols=[],wires=[],box=[0,0];
  const stop=()=>{auto=false;clearTimeout(t)};
  const lay=()=>{const n=el.offsetWidth<=560;if(n===nar)return;nar=n;$$('.at-gc,.at-gn',gw).forEach(e=>e.remove());const pos={};let WW,HH;const by=LY.map((_,l)=>GI.filter(i=>GR[i][0]===l).sort((a,b)=>GR[a][1]-GR[b][1]));
@@ -870,7 +878,7 @@ function runMap(el,on){const n=$('.at-n',el),sm=$('.at-h small',el),bb=$('.at-h 
  go('feedback');const ro=new ResizeObserver(()=>wires());ro.observe(n);document.fonts.ready.then(()=>wires());on.push(()=>ro.disconnect())}
 
 /* ---------- the ride: 2.8 seconds, with and without an answer ---------- */
-const ride=()=>'<div class="atz wd" style="--ar:1000/610;--am:400/700" role="group" aria-label="The first screen of the lesson on feedback"><div class="at-w at-r"><canvas class="at-ct" aria-hidden="true"></canvas><div class="at-cy" aria-live="polite"><small>Oak Street, 6:40 pm</small><h3></h3><p></p></div><canvas class="at-tx" aria-hidden="true" hidden></canvas><div class="at-ph"><div class="at-sc"><time>6:40</time><canvas class="at-ca" aria-hidden="true"></canvas><div class="at-sh"><h4></h4><div class="at-st"><span>Oak Street</span><span>Central Station</span></div><div class="at-fa"><span></span><b></b></div><button class="at-go" data-mute></button></div></div></div></div></div><div class="sw2 rsw" role="group" aria-label="What the app does while you wait"><i></i><button aria-pressed="true">Silence</button><button aria-pressed="false">An answer</button></div>';
+const ride=()=>'<div class="atz wd" style="--ar:1000/610;--am:400/700" role="group" aria-label="The first screen of the lesson on feedback"><div class="at-w at-r"><canvas class="at-ct" aria-hidden="true"></canvas><div class="at-cy" aria-live="polite"><small>Oak Street, 6:40 pm</small><h3></h3><p></p></div><canvas class="at-tx" aria-hidden="true" hidden></canvas><div class="at-ph"><div class="at-sc"><time>6:40</time><canvas class="at-ca" aria-hidden="true"></canvas><div class="at-sh"><h4></h4><div class="at-st"><span>Oak Street</span><span>Central Station</span></div><div class="at-fa"><span></span><b></b></div><button class="at-go" data-mute>Request ride</button></div></div></div></div></div><div class="sw2 rsw" role="group" aria-label="What the app does while you wait"><i></i><button aria-pressed="true">Silence</button><button aria-pressed="false">An answer</button></div>';
 const NM=['','','twice','three times','four times','five times','six times','seven times','eight times','nine times','ten times'];
 function runRide(fig,on){const el=$('.atz',fig),go=$('.at-go',el),h=$('.at-cy h3',el),p=$('.at-cy p',el),tx=$('.at-tx',el),sw=$$('.rsw button',fig),pill=$('.rsw i',fig);let mode=0,taps=0,st=0,t=0,key='';
  const paint=()=>{const w=el.offsetWidth,H=el.offsetHeight,nar=w<=560,k=nar+'/'+(w>0);if(!w||k===key)return;key=k;const a=$('.at-ct',el),W=nar?400:1000,HH=Math.round(W*H/w);const c=a.getContext('2d');a.width=W*2;a.height=HH*2;c.scale(2,2);AtlasArt.neighbourhood(c,W,HH,false,true);const d=$('.at-ca',el),e=d.getContext('2d');d.width=500;d.height=414;e.scale(2,2);AtlasArt.automobile(e,250,207,true);const f=tx.getContext('2d');tx.width=560;tx.height=198;f.scale(2,2);AtlasArt.car(f,6,5,1,'#ffa64d')};
@@ -894,7 +902,7 @@ function runExp(el,on){const A=AtlasArt,cv=$('.at-ep canvas',el),q=$('.at-eq',el
 
 /* ---------- where fields meet: two stars, one question ---------- */
 const SP=[[.26,.36],[.5,.17],[.84,.34],[.61,.8],[.135,.77],[.7,.53],[.365,.69],[.44,.45],[.14,.13],[.865,.81],[.69,.13]],SN=[[.24,.27],[.27,.09],[.75,.1],[.7,.58],[.24,.43],[.75,.26],[.23,.59],[.74,.42],[.25,.76],[.75,.76],[.5,.92]],SH={'Economics and Strategy':'Economics','Power and Institutions':'Power','People and Relationships':'People'};
-const sky=()=>'<div class="atz wd sk" style="--ar:1040/680;--am:400/800" role="group" aria-label="Where fields meet. Pick two to connect them"><div class="at-w"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><div class="at-sy">'+BK.map((b,i)=>'<button data-mute aria-label="'+b.n+'">'+(SH[b.n]||b.n)+'</button>').join('')+'</div><div class="at-cn"><div aria-live="polite"></div><button class="at-dn" data-mute></button></div></div></div>';
+const sky=()=>'<div class="atz wd sk" style="--ar:1040/680;--am:400/800" role="group" aria-label="Where fields meet. Pick two to connect them"><div class="at-w"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><div class="at-sy">'+BK.map((b,i)=>'<button data-mute aria-label="'+b.n+'">'+(SH[b.n]||b.n)+'</button>').join('')+'</div><div class="at-cn"><div aria-live="polite"></div><button class="at-dn" data-mute>Continue</button></div></div></div>';
 function runSky(el,on){const A=AtlasArt,[c0,c1]=$$('canvas',el),sy=$('.at-sy',el),bs=$$('button',sy),tx=$('.at-cn>div',el),bt=$('.at-dn',el);let pr=[0,5],co=[],raf=0,key='',near=false;
  const lay=()=>{const w=el.offsetWidth,h=el.offsetHeight,H=sy.offsetHeight,k=w+'/'+h;if(!w||!near)return;co=(w<=560?SN:SP).map(p=>[p[0]*w,sy.offsetTop+p[1]*H]);bs.forEach((b,i)=>{b.style.left=co[i][0]+'px';b.style.top=co[i][1]-sy.offsetTop+'px'});if(k!==key){key=k;A.stars(c0,w,h,co,sy.offsetTop+H/2,H);c1.width=w*2;c1.height=h*2}arc(1)};
  const arc=t=>{const w=el.offsetWidth;A.arc(c1,w,el.offsetHeight,co,pr,t,cl(w/930,.62,1))};
@@ -911,7 +919,7 @@ const WY=[['Contrast','Design','#ffa473','','Why does visual contrast work?','Te
 ['Ratios survive a change of light','Physics','#4cc6da','','What is comparing neighbours for?','The light on a page can change a millionfold between moonlight and sun, but the ratio of ink to paper stays the same. So a system that compares neighbours sees the page, not the light.'],
 ['Logarithms turn ratios into steps','Mathematics','#8f97ff','','Why does a ratio stay fixed when a difference doesn’t?','Because the light multiplies. A common factor cancels from a ratio, but not from a difference.'],
 ['Why does mathematics describe the world?','Philosophy','#d9dade','','Why should nature follow a rule proved on paper?','That it fits so often is itself a puzzle.','<b>An open question.</b> Nobody knows yet. There are serious proposals and no agreement.']];
-const why=()=>'<div class="atz wd" style="--ar:1040/560;--am:400/540" role="group" aria-label="The Why Engine, starting from contrast"><div class="at-w at-y"><ol class="at-pt" aria-label="Your path">'+WY.map(w=>'<li style="--f:'+w[2]+'">'+w[0]+'<small>'+w[1]+'</small></li>').join('')+'</ol><div class="at-a" aria-live="polite"></div><div class="at-ft"><button class="at-bk1" data-mute>Back</button><button class="at-dn" data-mute></button></div></div></div>';
+const why=()=>'<div class="atz wd" style="--ar:1040/560;--am:400/540" role="group" aria-label="The Why Engine, starting from contrast"><div class="at-w at-y"><ol class="at-pt" aria-label="Your path">'+WY.map(w=>'<li style="--f:'+w[2]+'">'+w[0]+'<small>'+w[1]+'</small></li>').join('')+'</ol><div class="at-a" aria-live="polite"></div><div class="at-ft"><button class="at-bk1" data-mute>Back</button><button class="at-dn" data-mute>Continue</button></div></div></div>';
 function runWhy(el){const a=$('.at-a',el),li=$$('.at-pt li',el),bk=$('.at-bk1',el),dn=$('.at-dn',el);let k=-1;
  const go=(n,d)=>{k=n;const w=WY[n],e=WY[n+1];a.style.setProperty('--f',w[2]);a.innerHTML='<div><small>'+w[1]+'</small><h3>'+w[4]+'</h3><p>'+w[5]+'</p>'+(w[6]?'<p class="fl">'+w[6]+'</p>':'')+'</div>';li.forEach((x,i)=>{x.classList.toggle('on',i<=n);x.classList.toggle('nw1',i===n);x.toggleAttribute('aria-current',i===n)});bk.disabled=!n;dn.innerHTML='<span>'+(e?e[4]:'Start again from contrast')+'</span>'+(e?DN:ic('M4 6a5 5 0 1 1-.5 4M4 2.500V6h3.500'));
   if(d&&!calm)$$('small,h3,p',a).forEach((x,i)=>x.animate([{opacity:0,translate:'0 '+d*16+'px'},{opacity:1,translate:'0 0'}],{duration:460,delay:i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))};
@@ -954,7 +962,18 @@ let off=[],lights=[];const clean=()=>{off.forEach(f=>f());off=[];lights.forEach(
 document.addEventListener('q-shut',clean);
 document.addEventListener('q-paint',e=>{clean();if(e.detail!=='atlas')return;const st=$('.st');
  $$('.cs figure .pl:not(.lead)',st).forEach(x=>lights.push(S.glow(x,'atlas',x.matches('.qzp')?{rest:.62,w:.46,h:.6}:{rest:.66,w:.54,h:.6})));
- runShelf($('.atl',st),off);runGraph($('.gmp .atz',st),off);runExp($('.exq .atz',st),off);runSky($('.skp .atz',st),off);runMap($('.mpp .atz',st),off);runRide($('.rdp',st).parentNode,off);runWhy($('.wyp .atz',st));runQuiz($('.qzp',st).parentNode,off);
+ runShelf($('.atl',st),off);// Offscreen simulations can be prepared shortly before they enter the viewport.
+ const demos=new Map([
+  [$('.gmp .atz',st),runGraph],[$('.exq .atz',st),runExp],[$('.skp .atz',st),runSky],
+  [$('.mpp .atz',st),runMap],[$('.rdp',st).parentNode,runRide],[$('.wyp .atz',st),runWhy],[$('.qzp',st).parentNode,runQuiz]
+ ]);
+ const near=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+   near.unobserve(target);demos.get(target)(target,off);
+  }
+ },{root:st,rootMargin:'820px 0px'});
+ demos.forEach((_,node)=>near.observe(node));
+ off.push(()=>near.disconnect());
  const lx=$('.atl',st),ml=$('.st>.melt'),see=()=>{const r=lx.getBoundingClientRect(),H=st.clientHeight;ml.classList.toggle('lift',r.bottom<H+60&&r.bottom>H-ml.offsetHeight)};st.addEventListener('scroll',see,{passive:true});off.push(()=>st.removeEventListener('scroll',see));requestAnimationFrame(()=>{see();dispatchEvent(new Event('resize'))})});
 return {page}})();
 
