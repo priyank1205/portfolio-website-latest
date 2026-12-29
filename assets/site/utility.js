@@ -1,4 +1,4 @@
-const AppStudy=(()=>{
+(window.AppStudies||={}).utility=(()=>{
 const sc=(h,p)=>'<section class="sc" data-r><h2>'+h+'</h2><div class="bd"><p>'+p+'</p></div></section>';
 function utilityPage(id){
  const wiz=id==='wiz',prefix=wiz?'wiz-':'pw-',app=Data.apps.find(b=>b.id===id);
@@ -21,3 +21,5 @@ function utilityPage(id){
 return {page:utilityPage};
 
 })();
+
+AppStudies.port=AppStudies.wiz=AppStudies.utility;

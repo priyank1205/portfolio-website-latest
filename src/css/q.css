@@ -53,9 +53,11 @@ body:has(.kyc.on) .toast{bottom:292px}.ky0{display:none}@media (hover:hover) and
 @media (max-width:760px){.st h1{font-size:23px}.pl{aspect-ratio:1.12;gap:3.5%}.pl .film.wn{width:88%}.pl>img{height:auto;width:27%;border-radius:var(--r-m)}.pl>img.w{width:90%;border-radius:5px}.st .tx{margin:36px 0}.st .nx{flex-direction:column;gap:var(--s-1);margin:56px 0 36px}.st .nx>*{padding:8px 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
-.fly{position:fixed;inset:0;z-index:61;pointer-events:none;overflow:hidden}.fm,.fp{position:absolute;left:0;top:0;will-change:transform}.fm{background:var(--tile);overflow:hidden}.fp{transform-origin:0 0}.fp .film{position:absolute;left:0;top:0}
-.veil{position:fixed;inset:0;z-index:59;background:var(--bg);opacity:0;pointer-events:none}.veil.dim{background:rgba(23,23,23,.16)}
-.st.fly-on{will-change:opacity,transform}.st.fly-on .hd{translate:0 var(--fy,0)}.st.fly-off{pointer-events:none}
+.veil{position:fixed;inset:0;z-index:59;background:rgba(23,23,23,.16);opacity:0;pointer-events:none}.veil.dim{opacity:1}
+.st.fly-on{will-change:transform;overflow-x:clip}.st.fly-off{pointer-events:none}
+.sf,.art{position:absolute;left:0;top:0;pointer-events:none}.sf{width:100%;background:var(--tile);overflow:hidden}.sf .gl{transform-origin:0 0}.art.th{display:block;transform-origin:0 0;z-index:2}.art>*{width:100%!important;height:100%!important;margin:0;transition:opacity .26s ease-out}.art>*+*{position:absolute!important;inset:0}.art.off>:first-child{opacity:0}.art>.keep{clip-path:inset(9.2% 12.5% 5.4% 47.3% round 9px)}
+.fly-on .pl.lead{overflow:visible;background:none;z-index:3}.fly-on .lead>*{transform-origin:0 0}.fly-on .lead>.gl,.fly-on .lead>.gn{visibility:hidden}
+.st>.melt{transition:opacity .4s}.fly-on>.melt{opacity:0}
 .film .tk{z-index:1;position:absolute;left:0;right:0;top:29.6%;translate:0 -50%;text-align:center;font-size:13.2cqw;line-height:1;font-weight:560;letter-spacing:.005em;color:#fff;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .38s}.film .tk.on{opacity:1}.film.mv .tk{transition:none}
 /* before a picture arrives: a phone is switched off, a window is blank paper */
 img[data-src]{background:var(--bg)}.ph0 img[data-src],.film.ph img[data-src]{background:#141416}

@@ -1024,7 +1024,7 @@ land(){const S=$('#l-stage'),T=PLACES,end=YT.D.tour.seconds,phone=matchMedia('(m
 document.addEventListener('q-paint',e=>{
  if(e.detail!=='yt')return;
  made.study();
- if(!$('#land'))mountViews($('.st'));
+ if(document.documentElement.dataset.app&&!$('#land'))mountViews($('.st'));
 });
 function mountViews(study,loadStudy){
  study.id='study';

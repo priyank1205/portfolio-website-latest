@@ -60,7 +60,7 @@ function loop(now){
  const locked=document.body.classList.contains('lock'),t0=performance.now();
  let any=false;
  for(const c of all){
-  if(!c._see||locked&&!c._st||c._st?.inert)continue;
+  if(!c._see||locked&&!c._st&&!c._dirty||c._st?.inert)continue;
   // Paint newly visible artwork once during a scroll. Only the footer tracks scroll progress.
   if(!c._dirty&&(calm||moving&&c.id!=='sky'))continue;
   c._dirty=0;

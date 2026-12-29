@@ -55,7 +55,7 @@ if(!ready()){if(dead){cancelAnimationFrame(run);run=0}return}
 const locked=document.body.classList.contains('lock'),t0=performance.now();
 let any=false;
 for(const c of all){
-if(!c._see||locked&&!c._st||c._st?.inert)continue;
+if(!c._see||locked&&!c._st&&!c._dirty||c._st?.inert)continue;
 if(!c._dirty&&(calm||moving&&c.id!=='sky'))continue;
 c._dirty=0;
 const spec=c._spec(now/1000);

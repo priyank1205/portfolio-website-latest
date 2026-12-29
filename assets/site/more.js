@@ -123,9 +123,9 @@ const GO='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h
 function appLayout(w,n){
 const utility=['port','wiz'].includes(w.id)?' utility-study '+w.u:'';
 const href=Q.L+n.u+'.html';
-return '<div class="pg0">'+top('<a href="/#own">Back</a>',w.name,'<a href="'+href+'">Next</a>')+
-'<article class="cs'+utility+'">'+AppStudy.page(w.id)+'</article></div><div class="edge" aria-hidden="true"></div>'+
-'<a class="nxt app-next" data-next="'+n.id+'" href="'+href+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.kind+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+Data.now(n.art,'','loading="lazy"')+'</span></span></a>'+
+return '<div class="pg0">'+top('<a data-x href="/#own">Back</a>',w.name,'<a data-n="'+n.id+'" href="'+href+'">Next</a>')+
+'<article class="cs'+utility+'">'+AppStudies[w.id].page(w.id)+'</article></div><div class="edge" aria-hidden="true"></div>'+
+'<a class="nxt app-next" data-next="'+n.id+'" data-n="'+n.id+'" href="'+href+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.kind+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+Data.now(n.art,'','loading="lazy"')+'</span></span></a>'+
 '<div class="melt" aria-hidden="true"><i></i><i></i></div>';
 }
 function layout(w,n){if(Data.apps.includes(w))return appLayout(w,n);const d=D[w.id];return'<div class="pg0">'+top('<button data-x>Back</button>',w.name,'<button data-n="'+n.id+'">Next</button>')+'<article class="cs"><header class="hd"><div><h1>'+w.title+'</h1><p class="dek">'+w.dek+'</p></div><dl class="fx">'+[...d.f,['Platform',w.plat]].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></header><div class="pl lead">'+film(w.id)+'</div>'+d.b()+'</article></div><div class="edge" aria-hidden="true"></div><button class="nxt" data-n="'+n.id+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.plat+', '+n.year+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+film(n.id)+'</span></span></button><div class="melt" aria-hidden="true"><i></i><i></i></div>'}

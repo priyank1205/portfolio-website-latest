@@ -1,4 +1,4 @@
-const AppStudy=(()=>{
+(window.AppStudies||={}).body=(()=>{
 // Two renders from the atlas, with the same camera and different layer settings.
 function layer(name,cls){
  const small='compact-body-'+name;

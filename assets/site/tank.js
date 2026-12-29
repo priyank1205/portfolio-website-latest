@@ -1,4 +1,4 @@
-const AppStudy=(()=>{
+(window.AppStudies||={}).tank=(()=>{
 // Adapted from Think Tank’s studio/pictures.js. The wing uses the lesson’s blue airflow lines.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);
 const night = '#0c0c0e';

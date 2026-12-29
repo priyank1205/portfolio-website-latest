@@ -1,5 +1,5 @@
 /* the live panel */
-.ytp{position:relative;overflow:hidden;aspect-ratio:var(--ratio);border-radius:calc(12 / 402 * 100cqw);background:#101012;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.08),0 18px 38px -16px rgba(0,0,0,.34),0 40px 70px -42px rgba(0,0,0,.28)}.ytp.day{background:#fff}.ytp iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .35s;color-scheme:normal}.ytp.in iframe{opacity:1}
+.ytp{position:relative;overflow:hidden;aspect-ratio:var(--ratio,402/640);border-radius:calc(12 / 402 * 100cqw);background:#101012;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.08),0 18px 38px -16px rgba(0,0,0,.34),0 40px 70px -42px rgba(0,0,0,.28)}.ytp.day{background:#fff}.ytp iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .35s;color-scheme:normal}.ytp.in iframe{opacity:1}
 .ytp.bare{background:none;box-shadow:none;overflow:visible;border-radius:0}.pw{container-type:inline-size}
 .moon{position:absolute}.moon img,.wk-sky{position:absolute;inset:0;width:100%;height:100%}.moon .wk-sky{opacity:0;transition:opacity .5s}.moon.lit .wk-sky{opacity:1}.moon.lit img{opacity:0;transition:opacity .2s .5s}
 .yto{position:absolute;inset:0;container-type:size}.yto .moon{width:min(58cqw,77cqh);aspect-ratio:1;left:9.5%;top:50%;translate:0 -50%;filter:drop-shadow(0 26px 34px rgba(20,16,30,.3))}.yto .pw{position:absolute;width:min(40cqw,53.5cqh);right:12.5%;top:50%;translate:0 -50%}
@@ -53,31 +53,31 @@
  display:block;overflow:hidden;background:#f5f5f3
 }
 .deck{position:relative;height:59cqw;isolation:isolate}
-.dk{
+.deck>.dk{
  position:absolute;left:50%;top:49%;width:35%;translate:-50% -50%;
  transform:translate(var(--x),var(--y)) rotate(var(--angle)) scale(var(--size));
  transition:transform .68s var(--sp);
  z-index:var(--layer);cursor:pointer
 }
-.dk[data-slot="0"]{--x:-75%;--y:8%;--angle:-14deg;--size:.77;--layer:1}
-.dk[data-slot="1"]{--x:-53%;--y:4%;--angle:-9deg;--size:.84;--layer:2}
-.dk[data-slot="2"]{--x:-30%;--y:1.5%;--angle:-4.5deg;--size:.92;--layer:4}
-.dk[data-slot="3"]{--x:0%;--y:0%;--angle:0deg;--size:1;--layer:6;cursor:default}
-.dk[data-slot="4"]{--x:34%;--y:2%;--angle:5deg;--size:.92;--layer:5}
-.dk[data-slot="5"]{--x:67%;--y:6%;--angle:11deg;--size:.83;--layer:3}
-.dk:after{
+.deck>.dk[data-slot="0"]{--x:-75%;--y:8%;--angle:-14deg;--size:.77;--layer:1}
+.deck>.dk[data-slot="1"]{--x:-53%;--y:4%;--angle:-9deg;--size:.84;--layer:2}
+.deck>.dk[data-slot="2"]{--x:-30%;--y:1.5%;--angle:-4.5deg;--size:.92;--layer:4}
+.deck>.dk[data-slot="3"]{--x:0%;--y:0%;--angle:0deg;--size:1;--layer:6;cursor:default}
+.deck>.dk[data-slot="4"]{--x:34%;--y:2%;--angle:5deg;--size:.92;--layer:5}
+.deck>.dk[data-slot="5"]{--x:67%;--y:6%;--angle:11deg;--size:.83;--layer:3}
+.deck>.dk:after{
  content:"";position:absolute;inset:0;border-radius:3.3% / 2.5%;pointer-events:none;
  background:#f5f5f3;opacity:.28;transition:opacity .35s
 }
-.dk:is([data-slot="2"],[data-slot="4"]):after{opacity:.13}
-.dk[data-slot="3"]:after{opacity:0}
-@media(hover:hover){.dk:hover:after{opacity:0}}
-.dk .pw,.ytp iframe[inert]{pointer-events:none}
-.dk .ytp,.dk .ytp.in{
+.deck>.dk:is([data-slot="2"],[data-slot="4"]):after{opacity:.13}
+.deck>.dk[data-slot="3"]:after{opacity:0}
+@media(hover:hover){.deck>.dk:hover:after{opacity:0}}
+.deck>.dk .pw,.ytp iframe[inert]{pointer-events:none}
+.deck>.dk .ytp,.deck>.dk .ytp.in{
  background:none;border-radius:3.3cqw;
  box-shadow:0 0 0 1px #201e1714,0 2px 4px #201e1712,0 8px 20px -6px #201e172b,0 20px 44px -22px #201e1733
 }
-.dk[data-slot="3"] .ytp{box-shadow:0 0 0 1px #221e140f,0 3px 7px #221e1414,0 14px 32px -8px #221e1430,0 36px 60px -24px #221e1433}
+.deck>.dk[data-slot="3"] .ytp{box-shadow:0 0 0 1px #221e140f,0 3px 7px #221e1414,0 14px 32px -8px #221e1430,0 36px 60px -24px #221e1433}
 .dls{display:flex;align-items:center;justify-content:center;gap:clamp(13px,3.2cqw,40px);padding-bottom:3.5cqw}
 .cs .pl .dls button{position:relative;display:block;padding:10px 0;font-size:15px;color:var(--soft);transition:color .2s}
 .cs .pl .dls button[aria-pressed=true],.cs .pl .dls button:hover{color:var(--ink)}
@@ -85,16 +85,16 @@
 .dls button[aria-pressed=true]:after{scale:1}
 @container(max-width:699px){
  .deck{height:95cqw}
- .dk{width:57%;top:50%}
- .dk[data-slot="0"]{--x:-43%;--size:.58}
- .dk[data-slot="1"]{--x:-32%;--size:.72}
- .dk[data-slot="2"]{--x:-20%;--size:.86}
- .dk[data-slot="4"]{--x:22%;--size:.86}
- .dk[data-slot="5"]{--x:39%;--size:.68}
+ .deck>.dk{width:57%;top:50%}
+ .deck>.dk[data-slot="0"]{--x:-43%;--size:.58}
+ .deck>.dk[data-slot="1"]{--x:-32%;--size:.72}
+ .deck>.dk[data-slot="2"]{--x:-20%;--size:.86}
+ .deck>.dk[data-slot="4"]{--x:22%;--size:.86}
+ .deck>.dk[data-slot="5"]{--x:39%;--size:.68}
  .dls{padding:0 0 5cqw;gap:3cqw}
  .cs .pl .dls button{font-size:clamp(11px,3.5cqw,15px)}
 }
-@media(prefers-reduced-motion:reduce){.dk,.dls button:after{transition:none}}
+@media(prefers-reduced-motion:reduce){.deck>.dk,.dls button:after{transition:none}}
 /* The opening horizon and ticket bookend a continuous sequence of design notes. */
 .voyage{background:#000;color:white;border-radius:22px;overflow:hidden;container-type:inline-size}
 .voyage img,.providers img{width:100%;height:auto}

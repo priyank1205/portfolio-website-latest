@@ -1,4 +1,4 @@
-const AppStudy=(()=>{
+(window.AppStudies||={}).etymo=(()=>{
 // These are the cards Etymo exports from its Share sheet.
 const words=[
  ['Sugar','Sugar cane and cubes. A Sanskrit word for gravel also named something sweet.'],

@@ -39,15 +39,29 @@ const m={exports:{}};new Function('module',data)(m);const D=m.exports;
 const lean=s=>s.replace(/^\/\*[\s\S]*?\*\/\n/gm,'').replace(/^\s*\/\/ .*\n/gm,'').replace(/^ +/gm,'').replace(/\n{2,}/g,'\n').trim();
 const css=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n+/g,'').trim();
 const put=(name,s)=>{s=stamp(s);fs.writeFileSync(A+'/'+name,s);return version(name,s)};
+// Each of my own things brings its own script and styles. The home page fetches them when a card is about to open.
+const APP={};for(const w of D.apps){const key=['port','wiz'].includes(w.id)?'utility':w.id;if(!APP[key]){
+ // The playable keyboard needs synchronous note buffers. Other pages use only the worker.
+ let script=(key==='piano'?lean(rd('js/synth.js'))+'\n':'')+rd('apps/'+key+'.js'),panel='';
+ if(key==='yt'){
+  // Load the extension's iframe source separately from the page and lunar scene.
+  script=script.replace(/^const EXT=(.+);$/m,(_,raw)=>{const {css,js,frame,...rest}=JSON.parse(raw);panel=put('yt-frame.json',JSON.stringify({css,js,frame}));return 'const EXT='+JSON.stringify({...rest,panel})+';'});
+  if(!panel)throw Error('Missing extension panel source');
+ }
+ script=script.replace(/^const AppStudy=/m,()=>'(window.AppStudies||={}).'+key+'=');
+ if(key==='utility')script+='\nAppStudies.port=AppStudies.wiz=AppStudies.utility;\n';
+ const style=css(rd('apps/'+key+'.css'));
+ APP[key]={js:put(key+'.js',script),css:put(key+'.css',style),style,panel}}
+ APP[w.id]=APP[key]}
 const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(f=>rd('js/'+f+'.js'))].map(lean).join('\n')),'more.js':put('more.js',['study','about'].map(f=>lean(rd('js/'+f+'.js').replace('/*TINY*/{}',()=>JSON.stringify(tiny.study)))).join('\n')),'study.css':put('study.css',css(rd('css/study.css'))),'synth.js':put('synth.js',lean(rd('js/synth.js'))),
- css:css(['tokens','q','s','things','about','page'].map(f=>rd('css/'+f+'.css')).join('\n')),work:D.work(),things:D.things(),count:D.O.length,jobs:D.jobs()};
+ css:css(['tokens','q','s','things','about','page'].map(f=>rd('css/'+f+'.css')).join('\n')),work:D.work(),things:D.things(),count:D.O.length,jobs:D.jobs(),apps:JSON.stringify(Object.fromEntries(D.apps.map(a=>[a.id,[APP[a.id].js,APP[a.id].css]])))};
 const fill=(s,v)=>s.replace(/\{\{h1:(.*?)\}\}/g,(_,h)=>D.words(h)).replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{if(!(k in v))throw Error('missing '+k);return v[k]});
 const body=rd('body.html').trim(),esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 const italic='<link rel="preload" as="font" type="font/woff2" href="/assets/site/newsreader-italic.woff2" crossorigin>';
 const page=(file,v,content=body)=>fs.writeFileSync(R+'/'+file,stamp(fill(rd('shell.html').replace('{{body}}',()=>content),{...V,priority:italic,alias:'',...v})).trim()+'\n');
 const covers={kp:['kp-next'],port:['fit-pw-overview'],wiz:['fit-wiz-colour-dark'],etymo:['fit-app-etymo','fit-etymo-coffee','fit-etymo-avatar'],chords:['ac-cover']};
 const meta=w=>{const m=D.metadata(w);return {...m,title:esc(m.title),desc:esc(m.desc)}};
-page('index.html',{attrs:'',...meta(),preload:''});
+page('index.html',{attrs:" data-apps='"+V.apps+"'",...meta(),preload:''});
 // Keep the home transition available without embedding a second document in the project markup.
 const home=fill(body.slice('<body>'.length),V);
 const homeTemplate='<script type="application/json" id="home-template">'+JSON.stringify(home).replaceAll('<','\\u003c')+'</script>';
@@ -56,20 +70,7 @@ const urls=publicPages.map(w=>'  <url><loc>'+D.metadata(w).url+'</loc></url>');
 fs.writeFileSync(R+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.join('\n')+'\n</urlset>\n');
 for(const w of [...D.W,...D.apps]){
  const key=D.apps.includes(w)?(['port','wiz'].includes(w.id)?'utility':w.id):null;
- // The playable keyboard needs synchronous note buffers. Other pages use only the worker.
- const instrument=key==='piano'?lean(rd('js/synth.js'))+'\n':'';
- let script=key&&rd('apps/'+key+'.js');
- let panel='';
- if(key==='yt'){
-  // Load the extension's iframe source separately from the page and lunar scene.
-  script=script.replace(/^const EXT=(.+);$/m,(_,raw)=>{
-   const {css,js,frame,...rest}=JSON.parse(raw);
-   panel=put('yt-frame.json',JSON.stringify({css,js,frame}));
-   return 'const EXT='+JSON.stringify({...rest,panel})+';';
-  });
-  if(!panel)throw Error('Missing extension panel source');
- }
- const app=key&&put(key+'.js',instrument+script);
+ const app=key&&APP[key].js,panel=key&&APP[key].panel;
  const panelLink=panel?'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="'+panel+'">':'';
  const extra=app?' data-app="'+app+'"':'';
  // Match each responsive preload to the source that the browser will display.
@@ -87,9 +88,8 @@ for(const w of [...D.W,...D.apps]){
   variants.map(pair=>pair.map((name,i)=>'<link rel="preload" as="image" fetchpriority="high" media="'+(i?'(min-width:761px)':'(max-width:760px)')+'" href="'+D.url(name)+'">').join('')).join('')+
   (filmFirst?'':images);
  const content='<body>'+readingCopy(D,w,key,rd(key?'apps/'+key+'.js':'js/study.js'))+(key?'':homeTemplate);
- const style=key?css(rd('apps/'+key+'.css')):w.id==='sedp'?css(rd('css/sedp.css')):'';
- if(key)put(key+'.css',style);
- const vars={priority:filmFirst?images:italic,attrs:' class="deep" data-open="'+w.id+'"'+extra,...meta(w),preload:early+'<link rel="preload" as="script" href="'+V['more.js']+'">'+panelLink+'<style>'+css(rd('css/study.css'))+style+'</style>'+'\n'};
+ const style=key?APP[key].style:w.id==='sedp'?css(rd('css/sedp.css')):'';
+ const vars={priority:filmFirst?images:italic,attrs:' class="deep" data-open="'+w.id+'"'+(key?'':" data-apps='"+V.apps+"'")+extra,...meta(w),preload:early+'<link rel="preload" as="script" href="'+V['more.js']+'">'+panelLink+'<style>'+css(rd('css/study.css'))+style+'</style>'+'\n'};
  page('projects/'+w.u+'.html',vars,content);
  if(w.id==='mp'){
   // Old bookmarks get the current study in one request, with the same

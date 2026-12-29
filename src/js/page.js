@@ -1,7 +1,11 @@
 /* The home page. Everything below the first screen, and every case study, waits its turn. */
 (()=>{const{$,$$,W,fine,calm}=Q,root=document.documentElement,rs=root.dataset;
-const load=u=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n)});
-Q.opts({tile:id=>$('#v [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
+const load=(u,off)=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';if(off)n.media='not all';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n);if(off)off[u]=n});
+// my own things: each one's script and styles, fetched once, the styles only switched on while it is open
+const kits=rs.apps?JSON.parse(rs.apps):{},got={},sheets={};
+const app=id=>got[id]||(got[id]=kits[id]?Promise.all([load(kits[id][0]),sheets[kits[id][1]]||load(kits[id][1],sheets)]).catch(e=>{delete got[id];throw e}):Promise.reject());
+const wear=id=>{for(const u in sheets){const m=kits[id]?.[1]===u?'all':'not all';if(sheets[u].media!==m)sheets[u].media=m}};
+Q.opts({app,wear,tile:id=>$('#v [data-study='+id+'] .t,#bn [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
 Q.sheetLift=(sheet,content)=>{
  const cl=x=>Math.max(0,Math.min(1,x));let last=-1;
  return (gap,height)=>{
@@ -27,6 +31,9 @@ const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h
 /* ukulele: every note lights the card */
 {const nt=S.notes(),c=$('#uk .gl');S.uke($('#u'),{on:(x,y,a,h)=>nt.add(c,x,y,a,h),chord:n=>$('#cn').textContent=n});Light.add(c,()=>({fields:[{pal:'uk',x:.5,y:.5,w:.5,h:.52,a:.84,seed:2}],notes:nt.a}),.5)}
 Things($('#bn'));
+// a card about to be pressed gets everything it needs first, and one on screen has its files waiting
+if(!Q.thrifty)Q.page.then(()=>{const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);for(const u of [rs.css,rs.more,...kits[e.target.dataset.study]||[]])if(u&&!warm.has(u)){warm.add(u);fetch(u,{priority:'low'}).catch(()=>{})}})),warm=new Set();$$('[data-study]',$('#page')).forEach(a=>near.observe(a))});
+$$('[data-study]',$('#page')).forEach(a=>['pointerenter','pointerdown','focus'].forEach(e=>a.addEventListener(e,()=>Q.need(a.dataset.study).then(()=>{if(!Q.open&&(e!=='pointerenter'||fine))wear(a.dataset.study)}).catch(()=>{}),{passive:true})));
 S.glow($('.me'),'me',{rest:.86,w:.46,h:.5});
 /* behind the sheet: the sky over Bengaluru at this minute */
 let sky=null,ground='';{const fo=$('#under'),st=$('.str',fo);let was=-1,rw=0;
