@@ -730,7 +730,7 @@ async function createSky(host, stops, { calm = false } = {}) {
 // key is the Sun's color, fill what reaches the dark side, sun how far round it stands.
 const LOOK_LIGHTS = {
   quiet: { note: 'Calm, with a touch of red.', key: [1, 0.96, 0.93], fill: [0.3, 0.016, 0.03], sun: 98, lift: 0.3 },
-  glow: { note: 'Takes its colors from the video.', key: [0.3, 0.78, 1], fill: [0.34, 0.26, 1], sun: 104, lift: 0.5 },
+  glow: { note: 'Takes its colours from the video.', key: [0.3, 0.78, 1], fill: [0.34, 0.26, 1], sun: 104, lift: 0.5 },
   ink: { note: 'Black, white and big type.', key: [1.25, 1.25, 1.25], fill: [0, 0, 0], sun: 88, lift: 0.05 },
   studio: { note: 'Warm dials on dark metal.', key: [1.25, 0.5, 0.16], fill: [0.2, 0.25, 0.34], sun: 62, lift: 0.12 },
   cards: {
@@ -830,15 +830,15 @@ const storyboard='<div id="s-first" class="voyage">'+
  '<div class="route">'+tourStops.map(([key,title,copy,alt],i)=>
  '<figure><figcaption><span>0'+(i+1)+'</span><h3>'+title+'</h3><p>'+copy+'</p></figcaption>'+lunarImage(key,alt)+'</figure>'
  ).join('')+'</div>'+
- '<figure class="souvenir"><picture><source media="(max-width:650px)" srcset="'+IMG['tour-stub']+'">'+lunarImage('ticket','A personalized ticket for Priyank Crater, with a blank stub for the first summary')+'</picture>'+
+ '<figure class="souvenir"><picture><source media="(max-width:650px)" srcset="'+IMG['tour-stub']+'">'+lunarImage('ticket','A personalised ticket for Priyank Crater, with a blank stub for the first summary')+'</picture>'+
  '<figcaption><h3>A ticket to keep</h3><p>The ticket records where you landed. I left the stub blank so your first summary can fill it in. You can find it again in Your stats.</p></figcaption></figure></div>';
 const themeCopy={
  quiet:'A clean page with a single red line to mark your place.',
- glow:'The video sets the color of the panel. Here, the Moon gives it a cool blue glow.',
+ glow:'The video sets the colour of the panel. Here, the Moon gives it a cool blue glow.',
  ink:'Large type and sharp contrast put the words first.',
  studio:'Warm orange dials and a brushed metal finish.',
  cards:'Each chapter gets its own card, with a little room between ideas.',
- marker:'A highlighter follows the video as it plays. Pick a pen or let the video choose the color.'
+ marker:'A highlighter follows the video as it plays. Pick a pen or let the video choose the colour.'
 };
 const themeGallery=()=>'<section class="ls0 gallery"><div class="lookhead"><h2 class="h2">Six looks. <span class="s">One summary.</span></h2>'+sw('l-mode',['Light','Dark'],0)+'</div>'+
  '<div class="showroom"><div class="lighting" aria-hidden="true">'+LOOKS.map(([key])=>im('m-'+key)).join('')+'</div>'+
@@ -858,7 +858,7 @@ const page=()=>'<div class="hd"><div><h1>Read the video before you watch it</h1>
 +fig('side',pw+'<dl><div><dt>From the video</dt><dd>Has a time. Press it and hear it said.</dd></div><div><dt>From the AI</dt><dd>Has a dotted line, no time, and a label that says so.</dd></div><div><dt>From Wikipedia</dt><dd>The picture. The AI isn’t asked for one, because it would make up an address.</dd></div></dl>','Tap any word with a dotted line. These asides and pictures are the ones the extension chose.').replace('class="pl side"','class="pl side" id="s-aside"')
 +sc('In the time you have','The summary follows the clock. Takeaways, the second tab, follows the ideas. You say how long you have, from ten seconds to a few minutes, and the page unfolds to fit.','I tested it on a conversation of two and a half hours. Of its 121 weightier ideas, 114 could be learned from 16 takeaways.')
 +fig('tall',pw,'Pick a reading time at the bottom of the panel').replace('class="pl tall"','class="pl tall" id="s-take"')
-+sc('Six looks, one panel','I wanted switching themes to feel like changing the light on a page. The same line stays open, in the same place. Glow samples colors from the video. Marker finds the closest highlighter, or lets you pick one yourself.')
++sc('Six looks, one panel','I wanted switching themes to feel like changing the light on a page. The same line stays open, in the same place. Glow samples colours from the video. Marker finds the closest highlighter, or lets you pick one yourself.')
 +'<figure><div class="pl fanp" id="s-looks"><div class="deck" aria-hidden="true">'+fanLooks.map(()=>'<div class="dk">'+pw+'</div>').join('')+'</div><div class="dls" role="group" aria-label="Preview a theme">'+fanLooks.map(([k,n])=>'<button aria-pressed="false">'+n+'</button>').join('')+'</div></div></figure>'
 +sc('An onboarding experience to remember','My original setup screen asked for an API key before showing a summary. I reversed the order. The extension now opens NASA’s Tour of the Moon with a prewritten summary, so the first jump works before setup.')
 +storyboard

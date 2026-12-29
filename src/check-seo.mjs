@@ -27,5 +27,5 @@ for(const url of urls){
 }
 assert.equal(titles.size,urls.length);
 assert.equal(descriptions.size,urls.length);
-for(const file of ['404.html','projects/mega-poker-full.html'])assert(read(file).includes('content="noindex"'));
+assert(read('404.html').includes('content="noindex"'));
 console.log(urls.length+' unique pages linked from home with matching sitemap, canonical URLs and metadata.');

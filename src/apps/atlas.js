@@ -945,7 +945,7 @@ const page=()=>'<header class="hd"><div><h1>'+X.title+'</h1><p class="dek">'+X.d
  +sc('It starts at the bedrock','Most courses hand you conclusions. An atlas rebuilds them. It begins with facts the subject can’t explain, only accept, and adds one layer at a time.','Product Design starts with five of them. Every idea after that has to stand on something already there, all the way up to the design loop.')
  +fg('atp gmp',graph(),'The Product Design map, one layer at a time')
  +fg('atp mpp',map(),'Open any idea to see what it rests on')
- +sc('Feel it first, read it second','The lesson on feedback doesn’t start with a definition. Your train leaves in 20 minutes, and you need a ride to the station. Press the button, and notice what you do next.','The definition comes on the next screen. By then you know why you’d want it. Other lessons start by showing you what your own eyes get wrong.')
+ +sc('Lessons start with something to try','The lesson on feedback doesn’t start with a definition. Your train leaves in 20 minutes, and you need a ride to the station. Press the button, and notice what you do next.','The definition comes on the next screen. By then you know why you’d want it. Other lessons start by showing you what your own eyes get wrong.')
  +fg('atp rdp',ride(),'Request the ride. Then try it with an answer')
  +fg('atp exq',exp(),'Take a guess. Then drag the slider to check')
  +sc('Then keep asking why','Ask why of any idea, and the answer has a why of its own, often in another field. Start with contrast, and five questions later you’ve gone from design to philosophy.','It doesn’t pretend to go on for ever. Some paths end in a proof, and some in a question nobody has settled. It tells you which.')

@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript with no dependencies.
    - `src/css/tokens.css`: every colour, size, shadow and movement
    - `src/css/`: the rest of the styles
 2. Run `node src/build.mjs`. It writes `index.html`, the case study pages in `projects/`, and the scripts in `assets/site/`.
-3. Run `node src/check-seo.mjs` to verify the sitemap, metadata and readable project content. The build generates `sitemap.xml` from the public projects. Keep the longer Mega Poker page unlinked and marked `noindex`.
+3. Run `node src/check-seo.mjs` to verify the sitemap, metadata and readable project content. The build generates `sitemap.xml` from the public projects.
 4. Commit both the source and the built files, then push to `master`.
 
 How the design works, and how to add a case study, is in `src/DESIGN.md`. Open `src/styles.html` to see the tokens.
@@ -33,4 +33,4 @@ python3 -m http.server 4173
 
 The home page needs one HTML file, two fonts, one script and the pictures near the top of the screen. Case studies, the About games and the sound engine load once the page is quiet. Direct visits to a case study skip homepage downloads. The browser preloads the opening artwork, then fetches and decodes screenshots ahead of the viewport. A small background queue prioritizes visible slides over hidden alternatives and respects the browser’s Save-Data preference.
 
-`projects/mega-poker-full.html` is the earlier, longer Mega Poker page. On GitHub Pages, `404.html` forwards old About and KhiladiPro redesign links with JavaScript.
+On GitHub Pages, `404.html` forwards old About, KhiladiPro redesign and long Mega Poker links with JavaScript.
