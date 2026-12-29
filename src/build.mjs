@@ -32,7 +32,8 @@ const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(
  css:css(['tokens','q','s','things','about','page'].map(f=>rd('css/'+f+'.css')).join('\n')),work:D.work(),things:D.things(),count:D.O.length,jobs:D.jobs()};
 const fill=(s,v)=>s.replace(/\{\{h1:(.*?)\}\}/g,(_,h)=>D.words(h)).replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{if(!(k in v))throw Error('missing '+k);return v[k]});
 const body=rd('body.html').trim(),esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-const page=(file,v,content=body)=>fs.writeFileSync(R+'/'+file,stamp(fill(rd('shell.html').replace('{{body}}',()=>content),{...V,...v})).trim()+'\n');
+const italic='<link rel="preload" as="font" type="font/woff2" href="/assets/site/newsreader-italic.woff2" crossorigin>';
+const page=(file,v,content=body)=>fs.writeFileSync(R+'/'+file,stamp(fill(rd('shell.html').replace('{{body}}',()=>content),{...V,priority:italic,alias:'',...v})).trim()+'\n');
 const covers={kp:['kp-next'],port:['fit-pw-overview'],wiz:['fit-wiz-colour-dark'],etymo:['fit-app-etymo','fit-etymo-coffee','fit-etymo-avatar'],chords:['ac-cover']};
 const meta=w=>{const m=D.metadata(w);return {...m,title:esc(m.title),desc:esc(m.desc)}};
 page('index.html',{attrs:'',...meta(),preload:''});
@@ -66,14 +67,25 @@ for(const w of [...D.W,...D.apps]){
  if(key==='tank')variants.push(['tank-m-ask','tank-d-ask']);
  // The shelf uses a 304px cover on standard displays and 456px on dense displays.
  const book=key==='atlas'?'<link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/site/atlas-mind.webp 1x, '+D.url('fit-at-b5')+' 1.5x">':'';
+ // Start the full-resolution film before inline CSS and scripts. Neither of
+ // these studies uses the italic face on its first screen.
+ const filmFirst=w.id==='sedp'||w.id==='mp';
+ const images=(covers[w.id]||(!key?[D.F[w.id].s[0][0]]:[])).map(name=>'<link rel="preload" as="image" fetchpriority="high" href="'+D.url(name)+'">').join('');
  const early=book+'<link rel="preload" as="script" href="'+V['site.js']+'">'+
   (app?'<link rel="preload" as="script" href="'+app+'">':'')+
   variants.map(pair=>pair.map((name,i)=>'<link rel="preload" as="image" fetchpriority="high" media="'+(i?'(min-width:761px)':'(max-width:760px)')+'" href="'+D.url(name)+'">').join('')).join('')+
-  (covers[w.id]||(!key?[D.F[w.id].s[0][0]]:[])).map(name=>'<link rel="preload" as="image" fetchpriority="high" href="'+D.url(name)+'">').join('');
+  (filmFirst?'':images);
  const content='<body>'+readingCopy(D,w,key,rd(key?'apps/'+key+'.js':'js/study.js'))+(key?'':homeTemplate);
- const style=key?css(rd('apps/'+key+'.css')):'';
+ const style=key?css(rd('apps/'+key+'.css')):w.id==='sedp'?css(rd('css/sedp.css')):'';
  if(key)put(key+'.css',style);
- page('projects/'+w.u+'.html',{attrs:' class="deep" data-open="'+w.id+'"'+extra,...meta(w),preload:early+'<link rel="preload" as="script" href="'+V['more.js']+'">'+panelLink+'<style>'+css(rd('css/study.css'))+style+'</style>'+'\n'},content);
+ const vars={priority:filmFirst?images:italic,attrs:' class="deep" data-open="'+w.id+'"'+extra,...meta(w),preload:early+'<link rel="preload" as="script" href="'+V['more.js']+'">'+panelLink+'<style>'+css(rd('css/study.css'))+style+'</style>'+'\n'};
+ page('projects/'+w.u+'.html',vars,content);
+ if(w.id==='mp'){
+  // Old bookmarks get the current study in one request, with the same
+  // canonical metadata and a single history entry. Keep query and fragment.
+  const alias='<script>history.replaceState(history.state,"","'+D.L+w.u+'.html"+location.search+location.hash)</script>';
+  page('projects/mega-poker-full.html',{...vars,alias},content);
+ }
 }
 fs.writeFileSync(R+'/sw.js',rd('cache-worker.js').replace('/*ASSETS*/[]',JSON.stringify([...assets].sort(),null,1)));
 // src/styles.html: every token, drawn from tokens.css

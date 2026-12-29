@@ -27,5 +27,13 @@ for(const url of urls){
 }
 assert.equal(titles.size,urls.length);
 assert.equal(descriptions.size,urls.length);
+// The retired bookmark must stay out of the index of projects and serve
+// the current case study, including its canonical URL and structured data.
+const bookmark='projects/mega-poker-full.html';
+assert(!urls.includes(origin+'/'+bookmark));
+const alias=read(bookmark);
+const update=alias.match(/<script>history\.replaceState\([^<]*"\/projects\/mega-poker\.html"[^<]*<\/script>/);
+assert(update,'Missing Mega Poker address update');
+assert.equal(alias.replace(update[0],''),read('projects/mega-poker.html'));
 assert(read('404.html').includes('content="noindex"'));
 console.log(urls.length+' unique pages linked from home with matching sitemap, canonical URLs and metadata.');

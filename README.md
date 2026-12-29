@@ -33,4 +33,4 @@ python3 -m http.server 4173
 
 The home page needs one HTML file, two fonts, one script and the pictures near the top of the screen. Case studies, the About games and the sound engine load once the page is quiet. Direct visits to a case study skip homepage downloads. The browser preloads the opening artwork, then fetches and decodes screenshots ahead of the viewport. A small background queue prioritizes visible slides over hidden alternatives and respects the browser’s Save-Data preference.
 
-On GitHub Pages, `404.html` forwards old About, KhiladiPro redesign and long Mega Poker links with JavaScript.
+On GitHub Pages, `404.html` forwards old About and KhiladiPro redesign links. The build serves the current Mega Poker study at its retired long-form address too. It updates the address bar without a second request and keeps only the current URL in the sitemap.

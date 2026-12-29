@@ -1,0 +1,5 @@
+/* The desktop Made value wraps once in Inter Tight. Reserve its second line
+   while the fallback font is visible, only on this study's opening screen. */
+@media (min-width:761px){
+ .hd:has(+ .lead [data-film="sedp"]) .fx>div:nth-child(4) dd{min-height:2lh}
+}
