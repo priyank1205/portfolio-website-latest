@@ -13,9 +13,13 @@ const arrow=label=>`<button type="button" aria-label="${label} word"><svg width=
 const count=i=>`${words[i][0]} · ${i+1} of ${words.length}`;
 const offset=(i,current)=>(i-current+words.length+3)%words.length-3;
 function deck(){
- const cards=words.map(([word,desc],i)=>`<button class="ey-card" type="button" data-pos="${offset(i,0)}" ${i?'tabindex="-1" aria-hidden="true"':'data-zoom'}>
-  <img draggable="false" width="1080" height="1350" src="${Data.url(i?'etymo-'+word.toLowerCase():'app-etymo')}" alt="${word}. ${desc}">
- </button>`).join('');
+ const cards=words.map(([word,desc],i)=>{
+  const pos=offset(i,0),art=i?'etymo-'+word.toLowerCase():'app-etymo';
+  const source=Math.abs(pos)<=1?`src="${Data.url('fit-'+art)}" data-full="${Data.url(art)}"`:`src="${Data.src(art)}" fetchpriority="low"`;
+  return `<button class="ey-card" type="button" data-pos="${pos}" ${i?'tabindex="-1" aria-hidden="true"':'data-zoom'}>
+   <img draggable="false" width="1080" height="1350" ${source} alt="${word}. ${desc}">
+  </button>`;
+ }).join('');
  return `<figure><div class="pl lead ey-deck" role="group" aria-label="Illustrated word cards">
   <div class="ey-stack">${cards}</div>
   <div class="ey-pager">${arrow('Previous')}<span aria-live="polite" aria-atomic="true">${count(0)}</span>${arrow('Next')}</div>
@@ -65,6 +69,7 @@ function mount(lead){
   cards.forEach((card,i)=>{
    const active=i===current;
    card.dataset.pos=offset(i,current);
+   if(Math.abs(card.dataset.pos)<=1)Q.fill(card.querySelector('img'),'high');
    card.tabIndex=active?0:-1;
    card.toggleAttribute('data-zoom',active);
    card.setAttribute('aria-hidden',!active);

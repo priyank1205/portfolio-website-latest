@@ -17,7 +17,7 @@ function uke(el,o={}){el.classList.add('ukw');el.setAttribute('data-mute','');el
  return{strum:()=>strum(),set(n){c=SEQ.findIndex(s=>s[0]===n);hit.clear()},chords:SEQ.map(s=>s[0])}}
 /* notes become light: where they were played, in their own colour */
 const notes=()=>{const a=[];return{a,add(el,x,y,v,c){const r=el.getBoundingClientRect();a.push({x:(x-r.x)/r.width,y:(y-r.y)/r.height,t:performance.now(),v:Math.min(1,v*1.25),c});if(a.length>8)a.shift();Light.kick()}}};
-const melt=()=>{const m=document.createElement('div');m.className='melt';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i><i></i><i></i>';$('#page').append(m)};
+const melt=()=>{const m=document.createElement('div');m.className='melt';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i>';$('#page').append(m)};
 /* light behind a product: a soft pool that drifts, and never reacts to the pointer */
 const SD={tank:[18,-1],body:[22,1],etymo:[26,-1],yt:[2,-1],atlas:[5,1],chords:[8,-1],piano:[9,1],port:[12,-1],wiz:[14,1],kp:[1,1],sedp:[4,-1],mp:[7,1],gm:[11,-1],ag:[15,1]};
 function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,x=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1];

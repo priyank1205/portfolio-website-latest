@@ -1004,6 +1004,7 @@ document.addEventListener('q-paint',e=>{
   if(active&&!land.children.length){
    land.innerHTML=landing();
    made.land();
+   Q.prepare(land);
   }
   study.inert=active;
   land.classList.toggle('open',active);

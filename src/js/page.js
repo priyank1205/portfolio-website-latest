@@ -1,7 +1,22 @@
 /* The home page. Everything below the first screen, and every case study, waits its turn. */
-(()=>{const{$,$$,W,fine,calm}=Q,v=$('#v'),root=document.documentElement,rs=root.dataset;
+(()=>{const{$,$$,W,fine,calm}=Q,root=document.documentElement,rs=root.dataset;
 const load=u=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n)});
 Q.opts({tile:id=>$('#v [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
+Q.sheetLift=(sheet,content)=>{
+ const cl=x=>Math.max(0,Math.min(1,x));let last=-1;
+ return (gap,height)=>{
+  const k=cl(gap/140);
+  if(k===last&&gap<=0)return 0;
+  if(k!==last)sheet.style.clipPath=k?'inset(0 '+8*k+'px round 0 0 '+28*k+'px '+28*k+'px)':'';
+  content.style.setProperty('--k',calm?1:cl(gap/(height*.5)));
+  last=k;
+  return cl(gap/(height*.55));
+ };
+};
+function home(){
+const tpl=$('#home-template');
+if(tpl)tpl.replaceWith(tpl.content);
+const v=$('#v');
 $$('.t[data-id]',v).forEach(t=>{const d=/sedp|ag/.test(t.dataset.id);S.glow(t,t.dataset.id,{rest:.86,w:d?.58:.45,h:d?.62:.5})});
 if(fine)$$('.it',v).forEach(i=>{const r=$('.roll',i);i.onpointerenter=()=>r.classList.add('on');i.onpointerleave=()=>r.classList.remove('on')});
 const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h*30+t.m/2)+'deg)';i[1].style.transform='rotate('+t.m*6+'deg)'};ck();setInterval(ck,5000);
@@ -15,19 +30,8 @@ Light.add(sk,()=>up>0||calm?{fields:[{pal:'hero',x:.5+(mx-.5)*.16,y:.98+(my-.5)*
 const top=()=>scrollTo({top:0});$('[data-top]').onclick=top;$('[data-home]').onclick=e=>{e.preventDefault();top()};
 {const h=Q.time().h;$('#hr').textContent=h>=23||h<7?'so I’m probably asleep. Email still works.':h<19?'so I’m probably at my desk.':'so I’m probably off work.'}
 /* scrolling: the tabs follow, and the sheet lifts off the footer. Positions are measured when the page changes size, never while it moves */
-S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g'),cl=x=>Math.max(0,Math.min(1,x));let act=tb[0],H=0,SB=0,at=[],tk=0,off=null;
+S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g');let act=tb[0],H=0,SB=0,at=[],tk=0,off=null;
 const glide=()=>{g.style.width=act.offsetWidth+'px';g.style.transform='translateX('+act.offsetLeft+'px)'};
-Q.sheetLift=(sheet,content)=>{
- let last=-1;
- return (gap,height)=>{
-  const k=cl(gap/140);
-  if(k===last&&gap<=0)return 0;
-  if(k!==last)sheet.style.clipPath=k?'inset(0 '+8*k+'px round 0 0 '+28*k+'px '+28*k+'px)':'';
-  content.style.setProperty('--k',calm?1:cl(gap/(height*.5)));
-  last=k;
-  return cl(gap/(height*.55));
- };
-};
 const lift=Q.sheetLift(sh,tp);
 const move=()=>{tk=0;const y=scrollY,gp=H-(SB-y);let c=0;at.forEach((t,i)=>{if(t-y<H*.45)c=i});if(tb[c]!==act){act.removeAttribute('aria-current');act=tb[c];act.setAttribute('aria-current','true');glide()}
  const o=gp>-40;if(o!==off){off=o;ml.classList.toggle('off',o)}
@@ -38,14 +42,17 @@ document.fonts.ready.then(glide);
 tb.forEach((a,i)=>a.onclick=e=>{e.preventDefault();scrollTo({top:i?at[i]-(i===1?-34:-20):$('.bar').offsetTop})});
 if(location.hash==='#contact')scrollTo({top:document.body.scrollHeight,behavior:'instant'});
 Q.start();
+Q.page.then(()=>idle(rest));
+}
 /* a case study address opens straight into it */
-const id=rs.open;if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
+const id=rs.open;
+if(!id)home();
+else if(!rs.app)document.addEventListener('q-home',home,{once:true});
+if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
 /* the rest: loaded once the page is up and quiet */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
 const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'))})})).catch(()=>{});
-const go=()=>idle(()=>{rest();idle(()=>Q.snd.ready());
+const go=()=>idle(()=>{idle(()=>Q.snd.ready());
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);
-// once the page is up, fetch the pictures further down too, so nobody scrolls into an empty card
-Q.page.then(()=>setTimeout(()=>{if(!Q.thrifty)$$('img[loading=lazy]').forEach(i=>i.loading='eager')},600));
 })();

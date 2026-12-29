@@ -42,7 +42,7 @@ const apps=[
  ['tank','think-tank','Think Tank','Web app','An answer you can play with','Think Tank brings AI models together to examine a question. Explore a recorded investigation into upside-down flight.'],
  ['body','the-living-body','The Living Body','Web app','Follow one breath to a cell','Explore The Living Body, a 3D anatomy atlas that follows a breath from the lungs to a cell and shows how the body responds to a walk.'],
  ['etymo','etymo','Etymo','Web app','How sugar got its name','Etymo is an illustrated dictionary. Follow a word across languages, see what changed at each step and find the sources behind it.']
-].map(([id,u,name,kind,title,dek])=>({id,u,name,kind,title,line:title,dek,art:'app-'+id}));
+].map(([id,u,name,kind,title,dek])=>({id,u,name,kind,title,line:title,dek,art:Z['fit-app-'+id]?'fit-app-'+id:'app-'+id}));
 const B=[...apps,
  {id:'history',name:'A History of Computers',line:'Seven eras in 32 hands-on exhibits',kind:'Web',url:'https://priyank1205.github.io/a-history-of-computers/'},
  {id:'energy',name:'TerraEnergy',line:'From an energy headline to the routes it hits',kind:'Web',url:'https://priyank1205.github.io/terraenergy/'}];

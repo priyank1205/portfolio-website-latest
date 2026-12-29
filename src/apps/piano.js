@@ -228,7 +228,7 @@ function gallery(label,rows,caption){
  return fg('pf-gallery pf-'+name,options(label,rows)+rows.map(([id,,alt],i)=>capture(id,alt,i)).join(''),caption);
 }
 function path(){
- const picks=stages.map((title,i)=>`<button type="button" aria-label="Stage ${i+1}. ${title}" aria-pressed="${!i}" style="--art:url(${Data.url('lp-d-stage'+(i+1))})"><span></span>${i+1}</button>`).join('');
+ const picks=stages.map((title,i)=>`<button type="button" aria-label="Stage ${i+1}. ${title}" aria-pressed="${!i}" style="--art:url(${Data.url('fit-stage'+(i+1))})"><span></span>${i+1}</button>`).join('');
  return fg('pf-gallery pf-route',`<div class="pf-index" role="group" aria-label="Learning path">${picks}</div>`+
   stages.map((name,i)=>capture('stage'+(i+1),'Stage '+(i+1)+' of 9. '+name,i)).join(''),
   'Pick a stage to see the first thing I’d practise there.');

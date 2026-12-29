@@ -4,7 +4,7 @@ function cutaway(){
  return `<figure><div class="pl lead lb-lead">
   <div class="lb-view">
    <div class="lb-scene" role="img" aria-label="A view of the chest with the lungs and heart visible on the left and the same rib cage on the right">
-    ${Data.now('body-cutbones','lb-bones')}${Data.now('body-cutlayers','lb-chest','fetchpriority="high"')}
+    ${Data.now('fit-body-cutbones','lb-bones')}${Data.now('fit-body-cutlayers','lb-chest','fetchpriority="high"')}
    </div>
    <div class="lb-key" aria-hidden="true"><span>Chest</span><span>Skeleton</span></div>
    <input type="range" min="0" max="100" value="58" aria-label="Reveal the chest over the skeleton" aria-describedby="lb-help">

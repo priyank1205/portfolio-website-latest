@@ -36,11 +36,42 @@ function draw(c,s,t){const w=c.width,h=c.height;if(!w||!h)return;if(cv.width<w)c
  {common(pf,s,w,h,t);const C=new Float32Array(54),B=new Float32Array(12),E=new Float32Array(12);s.fields.slice(0,3).forEach((f,i)=>{C.set(L[f.pal],i*18);B.set([f.x,f.y,f.w,f.h],i*4);E.set([f.a==null?1:f.a,f.seed||0,f.sg||1,f.full?1:0],i*4)});gl.uniform3fv(pf.u('C'),C);gl.uniform4fv(pf.u('B'),B);gl.uniform4fv(pf.u('E'),E);gl.uniform2f(pf.u('M'),s.mx==null?.5:s.mx,s.my==null?.5:s.my);gl.uniform1f(pf.u('G'),s.push||0)}
  gl.drawArrays(gl.TRIANGLES,0,3);const x=c._x||(c._x=c.getContext('2d'));x.clearRect(0,0,w,h);x.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);if(!c._lit){c._lit=1;c.classList.add('lit')}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=new Set();let run=0,last=0;
-const io=new IntersectionObserver(es=>es.forEach(e=>{e.target._see=e.isIntersecting;if(e.isIntersecting){e.target._dirty=1;kick()}}),{rootMargin:'80px'});
-const size=c=>{const k=c._k,w=Math.max(8,Math.round(c.clientWidth*k)),h=Math.max(8,Math.round(c.clientHeight*k));if(c.width!==w||c.height!==h){c.width=w;c.height=h;c._dirty=1}};
-// slower machines get a slower drift, never a slower page
-let gap=30,cost=0;
-function loop(now){run=requestAnimationFrame(loop);if(now-last<gap)return;last=now;if(!ready()){if(dead){cancelAnimationFrame(run);run=0}return}let any=0;const L0=document.body.classList.contains('lock'),t0=performance.now();for(const c of all){if(!c._see||L0&&!c._st)continue;any=1;if(calm&&!c._dirty)continue;c._dirty=0;const s=c._spec(now/1000);if(!s)continue;draw(c,s,now/1000+(c._o||0))}cost+=(performance.now()-t0-cost)*.1;gap=cost>16?160:cost>9?90:cost>5?55:30;if(!any||calm){cancelAnimationFrame(run);run=0}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{e.target._see=e.isIntersecting;if(e.isIntersecting){e.target._dirty=1;kick()}}),{rootMargin:'200px'});
+// These are soft backgrounds. Limit the fill cost independently of screen density.
+const sizes=new ResizeObserver(entries=>{
+ for(const {target:c,contentRect:r} of entries){
+  if(!r.width||!r.height)continue;
+  const k=Math.min(c._k,Math.sqrt(128000/(r.width*r.height)));
+  const w=Math.max(8,Math.round(r.width*k)),h=Math.max(8,Math.round(r.height*k));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;c._dirty=1;kick()}
+ }
+});
+let moving=0,gap=30,cost=0;
+document.addEventListener('scroll',e=>{
+ if(calm||e.target!==document&&!e.target.classList?.contains('st'))return;
+ clearTimeout(moving);moving=setTimeout(()=>{moving=0;kick()},140);
+ if(e.target===document)kick();
+},{passive:true,capture:true});
+function loop(now){
+ run=requestAnimationFrame(loop);
+ if(now-last<gap)return;
+ last=now;
+ if(!ready()){if(dead){cancelAnimationFrame(run);run=0}return}
+ const locked=document.body.classList.contains('lock'),t0=performance.now();
+ let any=false;
+ for(const c of all){
+  if(!c._see||locked&&!c._st||c._st?.inert)continue;
+  // Paint newly visible artwork once during a scroll. Only the footer tracks scroll progress.
+  if(!c._dirty&&(calm||moving&&c.id!=='sky'))continue;
+  c._dirty=0;
+  const spec=c._spec(now/1000);
+  if(!spec)continue;
+  draw(c,spec,now/1000+(c._o||0));any=true;
+ }
+ cost+=(performance.now()-t0-cost)*.1;
+ gap=cost>16?160:cost>9?90:cost>5?55:30;
+ if(!any||calm){cancelAnimationFrame(run);run=0}
+}
 const kick=()=>{if(!run)run=requestAnimationFrame(loop)};
-addEventListener('resize',()=>{all.forEach(size);kick()});
-return{PAL,lin,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=!!c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);size(c);io.observe(c);return c},drop(c){all.delete(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();
+document.addEventListener('q-shut',()=>requestAnimationFrame(kick));
+return{PAL,lin,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);sizes.observe(c);io.observe(c);return c},drop(c){all.delete(c);sizes.unobserve(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();

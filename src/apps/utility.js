@@ -2,7 +2,7 @@ const AppStudy=(()=>{
 const sc=(h,p)=>'<section class="sc" data-r><h2>'+h+'</h2><div class="bd"><p>'+p+'</p></div></section>';
 function utilityPage(id){
  const wiz=id==='wiz',prefix=wiz?'wiz-':'pw-',app=Data.apps.find(b=>b.id===id);
- const panel=(key,alt,h=1944)=>'<button type="button" aria-label="Enlarge: '+alt+'"><img src="'+Data.src(prefix+key)+'" alt="'+alt+'" width="'+(wiz?1280:1856)+'" height="'+(wiz?h:2192)+'"></button>';
+ const panel=(key,alt,h=1944)=>'<button type="button" aria-label="Enlarge: '+alt+'"><img src="'+Data.src('fit-'+prefix+key)+'" data-full="'+Data.url(prefix+key)+'" alt="'+alt+'" width="'+(wiz?1280:1856)+'" height="'+(wiz?h:2192)+'"></button>';
  const plate=(style,...views)=>'<figure data-r><div class="pl '+style+'">'+views.join('')+'</div></figure>';
  const content=wiz?
  plate('lead',panel('colour-dark','Bedroom light set to blue at 51% brightness, with a colour wheel and eight swatches'))+
