@@ -93,5 +93,7 @@ function metadata(w){
   {'@type':'ProfilePage',mainEntity:{...author,jobTitle:'Senior product designer',image:origin+'/assets/site/img/portrait.webp',sameAs:[LINKS.linkedin,LINKS.github]}})};
  return {title,desc,path,url,og,icon:og,image,json:JSON.stringify(schema).replaceAll('<','\\u003c')};
 }
-return{metadata,pages,MAIL,L,LINKS,Z,TINY,url,src,im,now,F,film,W,apps,O,JOBS,words,work,things,jobs}})();
+// where each piece sits in the pictures of other pages, from src/tools/ends.mjs
+const ENDS=/*ENDS*/{};
+return{metadata,pages,MAIL,L,LINKS,Z,TINY,ENDS,url,src,im,now,F,film,W,apps,O,JOBS,words,work,things,jobs}})();
 if(typeof module!=='undefined')module.exports=Data;

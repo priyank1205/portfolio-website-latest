@@ -44,11 +44,12 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-mail]');if
 let typed='';document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName||''))return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==='hire'){typed='';[392,261.63,329.63,440].forEach((f,i)=>snd.uke(f,{at:i*.045,g:.4}));copy('Good call. Email copied');return}if(e.key.toLowerCase()==='c'&&!e.repeat&&!document.body.dataset.keys)copy()});
 
 /* Focus is always handed back for keyboards and screen readers, but the ring is only for people using the keyboard.
-   Safari draws it after a tap too, so it is held off until the next key. Esc alone doesn't count: it often follows a click. */
-let keys=false;addEventListener('keydown',e=>{if(e.key!=='Escape')keys=true},true);addEventListener('pointerdown',()=>keys=false,true);
+   Safari draws it after a tap too, so it is held off until someone presses Tab. Other keys don't count: Esc, the arrows,
+   and Cmd in a screenshot shortcut all follow a click. */
+let keys=false;addEventListener('keydown',e=>{if(e.key==='Tab')keys=true},true);addEventListener('pointerdown',()=>keys=false,true);
 // iPhones only show a pressed state on a page that listens for touches
 document.addEventListener('touchstart',()=>{},{passive:true});
-const refocusOn=el=>{if(!el?.focus||el===document.body)return;el.classList.toggle('hush',!keys);el.focus({preventScroll:true});if(!keys){const f=()=>{el.classList.remove('hush');el.removeEventListener('blur',f);removeEventListener('keydown',k,true)},k=e=>e.key!=='Escape'&&f();el.addEventListener('blur',f);addEventListener('keydown',k,true)}};
+const refocusOn=el=>{if(!el?.focus||el===document.body)return;el.classList.toggle('hush',!keys);el.focus({preventScroll:true});if(!keys){const f=()=>{el.classList.remove('hush');el.removeEventListener('blur',f);removeEventListener('keydown',k,true)},k=e=>e.key==='Tab'&&f();el.addEventListener('blur',f);addEventListener('keydown',k,true)}};
 
 /* ---------- films ---------- */
 // Decode the actual element, so <picture> picks the right file and each URL is fetched once.
@@ -192,10 +193,10 @@ const links=(r=document)=>$$('[data-link]',r).forEach(a=>{a.href=LINKS[a.dataset
 // always start at the top, and let the last flick of a trackpad run out instead of carrying into the new page
 let lastWheel=-Infinity;addEventListener('wheel',()=>lastWheel=performance.now(),{passive:true});
 let free=()=>{};const settle=()=>{free();st.scrollTop=0;if(performance.now()-lastWheel>120)return;st.style.overflowY='hidden';let d=1e9,tm=setTimeout(()=>free(),500);const f=e=>{const k=Math.abs(e.deltaY);if(e.type!=='wheel'||k>d*1.6+8){free();return}d=k;clearTimeout(tm);tm=setTimeout(()=>free(),260)},E=['wheel','touchstart','keydown'];E.forEach(n=>addEventListener(n,f,{passive:true}));free=()=>{E.forEach(n=>removeEventListener(n,f));clearTimeout(tm);st.style.overflowY='';free=()=>{}}};
-function releaseStudy(){
- nio?.disconnect();
- $$('.film',st).forEach(el=>io.unobserve(el));
- $$('[data-r]',st).forEach(el=>ro.unobserve(el));
+function releaseStudy(s=st,w=nio){
+ w?.disconnect();
+ $$('.film',s).forEach(el=>io.unobserve(el));
+ $$('[data-r]',s).forEach(el=>ro.unobserve(el));
 }
 // Keep the already painted title and opening artwork attached during startup.
 function renderStudy(w,n){
@@ -219,13 +220,13 @@ function renderStudy(w,n){
 }
 const pair=id=>{const list=Data.apps.some(a=>a.id===id)?Data.apps:W,i=list.findIndex(w=>w.id===id);return[list[i],list[(i+1)%list.length]]};
 const wire=id=>{nio=prepare(st);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}));warmNext(id)};
-// as the Next card comes near, the next study's opening pictures are fetched and unpacked, so they're there when it opens
+// as the way into another study comes near, its opening pictures are fetched and unpacked, so they're there when it opens
 let nxo;function warmNext(id){
- nxo?.disconnect();const nx=$('.nxt',st);if(!nx||thrifty||document.documentElement.dataset.app||!window.IntersectionObserver)return;
- nxo=new IntersectionObserver(async es=>{if(!es.some(e=>e.isIntersecting))return;nxo.disconnect();const n=pair(id)[1].id;
+ nxo?.disconnect();const nx=$('.nxt',st),pv=$('.related [data-preview]',st);if(!nx||thrifty||document.documentElement.dataset.app||!window.IntersectionObserver)return;
+ const near=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const el=e.target;near.unobserve(el);const n=el===nx?pair(id)[1].id:el.dataset.preview;
   try{if(mine(n))await need(n);const t=document.createElement('template');t.innerHTML=opts.layout(...pair(n));const l=$('.lead',t.content);
-   nx._warm=l?$$('img',l).slice(0,6).map(i=>{const c=document.importNode(i.closest('picture')||i,true),g=c.matches('img')?c:$('img',c);g.loading='eager';if(g.dataset.src)g.src=g.dataset.src;g.decode().catch(()=>{});return c}):[]}catch{}
- },{root:st,rootMargin:'0px 0px 700px'});nxo.observe(nx)}
+   el._warm=l?$$('img',l).slice(0,6).map(i=>{const c=document.importNode(i.closest('picture')||i,true),g=c.matches('img')?c:$('img',c);g.loading='eager';if(g.dataset.src)g.src=g.dataset.src;g.decode().catch(()=>{});return c}):[]}catch{}
+ }),{root:st,rootMargin:'0px 0px 700px'});nxo=near;[nx,pv].forEach(e=>e&&near.observe(e))}
 function paint(id){later=ahead=null;st.classList.remove('await');st.removeAttribute('aria-hidden');releaseStudy();st.dataset.in=id;const[w,n]=pair(id);open=id;renderStudy(w,n);st.setAttribute('aria-label',w.title);$('#reading-copy')?.remove();updateHead(w);wire(id)}
 /* When a card opens, only the first screen is built on the click. The rest waits here until the card has landed,
    or until someone scrolls, so nothing heavy happens while things are moving. */
@@ -267,9 +268,9 @@ const at=async(id,f)=>{if(mine(id)&&!document.documentElement.dataset.app&&!read
 const turn=(id,f)=>at(id,()=>next(id,f));
 function next(id,nx){
  fl?.end();snd.hush();snd.ui('open');free();
- const old=st;releaseStudy();
+ const old=st;releaseStudy();forget();
  mount(old);st.classList.add('open');old.classList.add('gone');old.inert=true;
- begin(id);history.replaceState({...history.state,q:id},'',path(id));st.focus({preventScroll:true});
+ begin(id);history.replaceState({...history.state,q:id,sub:undefined},'',path(id));st.focus({preventScroll:true});
  if(nx&&!calm&&seen($('.lead',st))){fly(id,nx,1,null,old);return}
  const done=()=>{if(old.isConnected){old.remove();if(st.isConnected&&open===id)finish()}},E=['wheel','touchstart','keydown'];
  old.animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=done;
@@ -425,6 +426,123 @@ function fly(id,tile,to,held,old){
  if(!same&&lead){if(!to&&!early){art.classList.add('off');art.firstChild.offsetWidth}cover(!to)}
  st.classList.toggle('fly-off',!to);veil.classList.toggle('stop',!!to);show();raf=requestAnimationFrame(step);
 }
+/* The picture at the end of some studies is a photo of another page, and pressing it turns it into that page. The real page is
+   laid out full size behind the photo, with every piece placed exactly where the photo shows it. Then both grow to fill the
+   screen while the photo melts away. Going back is the same thing in reverse, so you land where you left off. */
+function grow({from,page,marks=[],to,held,land,home,kid,a}){
+ const im=$('img',from),pane=from?.closest('.pl');if(calm||!im?.naturalWidth||!seen(from))return null;fl?.end();
+ page.style.transform=page.style.clipPath='none';
+ const W0=page.clientWidth,VW=innerWidth,VH=innerHeight,top=page.scrollTop,tall=im.naturalHeight/im.naturalWidth,round=parseFloat(getComputedStyle(from).borderTopLeftRadius)||0,
+  T1=held?{x:held.x,y:held.y,s:held.s}:{x:0,y:0,s:1},W1={x:T1.x,y:T1.y,w:VW*T1.s,h:VH*T1.s},r1=held?held.r:0;
+ // the photo, and the part of it that its panel lets through. Read on every frame, since the panel may still be springing back from the press
+ const ends=()=>{const p=box(from),c=box(pane),y=Math.max(p.y,c.y);return{p,c:{x:p.x,y,w:p.w,h:Math.min(p.y+p.w*tall,c.y+c.h)-y}}};
+ // each piece of the page: where it sits when the page is at rest, and where the photo has it. Scrolled down, there's nothing to match
+ const kids=top>40?[]:marks.map(([s,how,x,y,k,i,whole])=>{let e=$(s,page),at=how==='c'?'50% 0':'0 0';const b=e&&box(e);if(!b?.w)return null;
+  // a live thing drawn over the piece moves with it, about the same point
+  if(whole){e=$(whole,page);const c=box(e);at=px(b.x-c.x)+' '+px(b.y-c.y)}
+  return{e,x,y,k,i,at,ax:how==='c'?b.x+b.w/2:b.x,ay:b.y,z:how==='b'?b.w:parseFloat(getComputedStyle(e).fontSize),css:e.style.cssText}});
+ const pin=marks.findIndex(m=>m[5]!=null),hold=kids[pin],slim=W0<761&&kids.length,bars=$$('.top,.lt,.plr',page),
+  // the further this window is from the one in the photo, the sooner the photo lets go
+  quick=kids.some(m=>m&&Math.max(Math.abs(m.ax/W0-m.x),Math.abs(m.ay/W0-m.y))>.015);
+ const pic=document.createElement('div'),copy=im.cloneNode();pic.className='pv';pic.setAttribute('aria-hidden','true');pic.style.cssText='top:'+top+'px;width:'+W0+'px';
+ // the real photo travels, because Safari needs a moment to draw a copy
+ copy.width=im.naturalWidth;copy.height=im.naturalHeight;im.decoding='sync';im.replaceWith(copy);pic.append(im);page.append(pic);
+ const veil=document.createElement('div');veil.className='veil up';document.body.append(veil);page.classList.add('grow-on');
+ const view=q=>{const{p,c}=ends();return{p,T:{x:mix(p.x,T1.x,q),y:mix(p.y,T1.y,q),s:mix(p.w/W0,T1.s,q)},w:between(c,W1,q)}};
+ let H=VH;for(let q=0;q<=1;q+=.05){const v=view(q);H=Math.max(H,(v.w.y+v.w.h-v.T.y)/v.T.s)}
+ page.style.height=Math.ceil(H)+'px';page.style.bottom='auto';
+ let x=to?0:1,v=held?.v||0,raf=0,last=0;
+ const show=()=>{
+  const q=x,{p,T,w}=view(q),k=n=>px(n/T.s),r=k(mix(round,r1,cl(q))),b=k(mix(0,r1,cl(q))),G=[];
+  page.style.transform='translate('+px(T.x)+','+px(T.y)+') scale('+T.s.toFixed(5)+')';
+  page.style.clipPath='inset('+k(w.y-T.y)+' '+px(VW-(w.x+w.w-T.x)/T.s)+' '+px(H-(w.y+w.h-T.y)/T.s)+' '+k(w.x-T.x)+' round '+r+' '+r+' '+b+' '+b+')';
+  kids.forEach((m,j)=>{if(!m)return;
+   const g=G[j]={x:(mix(p.x+m.x*p.w,T1.x+m.ax*T1.s,q)-T.x)/T.s,y:(mix(p.y+m.y*p.w,T1.y+m.ay*T1.s,q)-T.y)/T.s,k:mix(m.k*p.w/m.z,T1.s,q)/T.s},o=kids[m.i],h=G[m.i];
+   const dx=o?(g.x-h.x)/h.k-(m.ax-o.ax):g.x-m.ax,dy=o?(g.y-h.y)/h.k-(m.ay-o.ay):g.y-m.ay;
+   m.e.style.transformOrigin=m.at;m.e.style.transform='translate('+px(dx)+','+px(dy)+') scale('+(o?g.k/h.k:g.k).toFixed(5)+')';
+   // on a phone the details move from beside the title to under it, so they wait until it has gone past
+   if(slim&&m.x>.55)m.e.style.opacity=cl((q-.45)/.35)});
+  // the photo keeps its product exactly over the real one
+  if(hold){const g=G[pin],z=g.k*hold.z/(hold.k*W0);pic.style.transform='translate('+px(g.x-hold.x*W0*z)+','+px(g.y-hold.y*W0*z)+') scale('+z.toFixed(5)+')'}
+  pic.style.opacity=!kids.length?cl((.85-q)/.5):quick?cl((.2-q)/.14):cl((.42-q)/.3);veil.style.opacity=cl(q*1.5);if(slim)bars.forEach(e=>e.style.opacity=e.matches('.plr')?cl((q-.8)/.18):cl((q-.3)/.4));
+ };
+ const step=t=>{
+  const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.to?15:17,d);
+  if(Math.abs(x-me.to)<.002&&Math.abs(v)<.05){me.end();return}
+  show();raf=requestAnimationFrame(step);
+ };
+ const me=fl={pic:1,a,kid,to,go(t){me.to=t;page.classList.toggle('fly-off',!t);veil.classList.toggle('stop',!!t)},end(){
+  fl=null;me.done=1;cancelAnimationFrame(raf);kids.forEach(m=>m&&(m.e.style.cssText=m.css));bars.forEach(e=>e.style.opacity='');page.style.cssText='';page.classList.remove('grow-on','fly-off');
+  copy.replaceWith(im);pic.remove();veil.remove();me.to?land():home()}};
+ me.go(to);show();raf=requestAnimationFrame(step);return me;
+}
+/* A study opened from the end of another sits on top of it. The one underneath keeps its place, its listeners and its lights,
+   just out of sight, so Back returns to the very same spot. */
+let under=[],level=1;
+const layer=d=>document.dispatchEvent(new CustomEvent('q-layer',{detail:d}));
+const forget=()=>{if(lid){lid.el?.remove();lid.near?.disconnect();lid=null;st.classList.remove('behind');st.inert=false}st?.classList.remove('over');if(!under.length)return;under.splice(0).forEach(p=>{releaseStudy(p.st,p.nio);p.nxo?.disconnect();p.st.remove()});layer('drop')};
+// what happens at either end, whichever way it was heading when it started
+const both=(p,k)=>({a:p.a,kid:k,from:$('.lpv',p.a),page:k.st,marks:Data.ENDS[k.id],
+ land(){if(under.at(-1)?.st!==p.st)return;finish();p.st.classList.add('behind');p.st.inert=true},
+ home(){releaseStudy(k.st,k.nio);k.nxo?.disconnect();k.st.remove();layer('over');if(st===p.st)refocusOn(p.a)}});
+function into(id,a,pop){
+ const turned=fl?.pic&&fl.a===a&&!fl.to&&fl;if(!turned)fl?.end();
+ finish();free();snd.hush();snd.ui('open');
+ const s=history.state,p={st,id:open,nio,nxo,a,level};under.push(p);level++;
+ if(turned){({st,nio,nxo,later}=turned.kid);open=id;updateHead(pair(id)[0]);turned.go(1)}
+ else{
+  layer('under');nio=nxo=null;mount(p.st);p.st.classList.remove('over');st.classList.add('open','over');begin(id);
+  const k={st,id},b=both(p,k);
+  if(!grow({...b,to:1}))st.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'}).onfinish=b.land;
+ }
+ if(!pop)history.pushState({q:id,up:level,sub:1,deep:s?.deep},'',path(id));
+ st.focus({preventScroll:true});
+}
+function outof(){
+ const held=pulled,p=under.pop(),me=fl?.pic&&fl.a===p.a&&fl;pulled=null;if(!me)fl?.end();
+ free();snd.ui('close');
+ const k=Object.assign(me?me.kid:{},{st,id:open,nio,nxo,later});
+ ({st,nio,nxo}=p);later=null;open=p.id;level=p.level;updateHead(pair(open)[0]);
+ st.inert=false;st.classList.remove('behind');
+ if(me){me.go(0);return}
+ const b=both(p,k),g=grow({...b,to:0,held});held?.veil();
+ if(!g)k.st.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out',fill:'forwards'}).onfinish=b.home;
+}
+/* The landing page of YouTube Summary lies over its study the same way, but it isn't a study: it has a # address of its own.
+   hash: that address, fill: writes the page, start: brings it to life once it is still, a: the picture it grows from,
+   load: shows the study underneath, for someone who came straight to the landing page. */
+let lid=null;
+const lidUrl=()=>history.pushState({...history.state,landing:true},'',lid.hash);
+function lidPage(){
+ if(lid.el)return lid.el;
+ const copy=$('#reading-copy'),el=lid.el=copy||document.createElement('div');
+ el.id='land';el.className='st await';el.inert=true;el.tabIndex=-1;el.dataset.in=open;
+ el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',lid.name);
+ copy?el.before(st):document.body.append(el);lid.fill(el);
+ $$('.stg img',el).forEach(i=>i.decode().catch(()=>{}));
+ pull(el,{can:()=>!lid?.load,below:()=>st});el.addEventListener('click',e=>{if(e.target.closest('[data-go=study]'))leave()});
+ return el;
+}
+function lift(on,now){
+ const L=lid;if(!L||L.on===on)return;L.on=on;
+ const el=lidPage(),held=pulled;pulled=null;free();if(!now){snd.hush();snd.ui(on?'open':'close')}
+ if(on){el.classList.remove('await');el.inert=false;el.classList.add('open')}
+ else{if(L.load){const f=L.load;L.load=null;f()}st.inert=false;st.classList.remove('behind')}
+ const there=()=>{finish();st.classList.add('behind');st.inert=true;if(!L.live){L.live=1;L.start(el)}},home=()=>{el.scrollTop=0;el.classList.remove('open');refocusOn($('[data-go=land]',st)||st)};
+ if(on)el.focus({preventScroll:true});
+ if(now){there();return}
+ if(L.mv&&!L.mv.done){L.mv.go(on);return}
+ L.mv=grow({from:$('.lpv',L.a()||el),page:el,marks:Data.ENDS.land,to:on,held,land:there,home});held?.veil();
+ if(!L.mv)el.animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:on?180:160,easing:'ease-out',fill:on?'none':'forwards'}).onfinish=e=>{if(L.on!==on)return;(on?there:home)();e.target.cancel()};
+}
+function setLid(o){
+ if(lid)return;lid={on:0,...o};const a=o.a(),L=lid;
+ if(o.load||location.hash===o.hash){lift(1,1);return}
+ // its first screen is laid out as the picture comes near, so it's there when it's pressed
+ if(!a||thrifty||calm||!window.IntersectionObserver)return;
+ L.near=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;L.near.disconnect();(window.requestIdleCallback||setTimeout)(()=>{if(lid===L)lidPage()})},{root:st,rootMargin:'0px 0px 900px'});L.near.observe(a);
+}
+addEventListener('hashchange',()=>{if(lid&&!backing)lift(location.hash===lid.hash?1:0)});
 // focus goes back to the card once it has landed
 const refocus=()=>refocusOn(back);
 const clear=()=>{st.scrollTop=0;st.innerHTML='';st.classList.remove('open')};
@@ -436,12 +554,12 @@ const fade=(a,b,ms=200)=>st.animate([a,b],{duration:ms,easing:'cubic-bezier(.23,
 function mount(before,initial){
  st=initial||document.createElement('div');if(!initial)st.className='st';
  st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');if(!initial)before?before.before(st):document.body.append(st);
- pull();st.addEventListener('click',e=>{
+ pull(st,{can:()=>!document.documentElement.dataset.app&&(under.length||$('#v')),below:()=>under.at(-1)?.st});st.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey)return;
-  // the extension's landing page belongs to its own page, so go there
-  if(e.target.closest('[data-go=land]')&&!document.documentElement.dataset.app){history.pushState({...history.state,landing:true},'','#landing-page');location.reload();return}
   if(e.target.closest('[data-x]')){e.preventDefault();leave()}
   const n=e.target.closest('[data-n]');if(n&&!document.documentElement.dataset.app){e.preventDefault();turn(n.dataset.n,n.matches('.nxt')?n:null)}
+  const a=e.target.closest('.related');if(a){e.preventDefault();into($('[data-preview]',a).dataset.preview,a)}
+  if(lid&&e.target.closest('[data-go=land]')&&!lid.on){lift(1);if(!backing)lidUrl()}
   const g=e.target.closest('.pl img')||e.target.closest('.utility-study .pl button,button[data-zoom]')?.querySelector('img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)
  });
 }
@@ -460,15 +578,15 @@ async function study(id,el,how){
  st.classList.add('open');
  // lock the page behind, build, then focus, so the browser only has to lay everything out once
  hold(1);const focus=()=>st.focus({preventScroll:true});
- if(load){if(id==='yt'&&location.hash==='#landing-page'){open=id;AppStudies.yt.mountViews(st,()=>paint(id))}else paint(id)}
+ if(load){if(id==='yt'&&location.hash==='#landing-page'){open=id;AppStudies.yt.lid(()=>paint(id))}else paint(id)}
  else if(again){begin(id,1);again.go(1)}
  else if(t&&!calm){begin(id);focus();fly(id,t,1)}
  else{paint(id);fade({opacity:0},{opacity:1})}
  if(document.activeElement!==st&&!st.contains(document.activeElement))focus();
- if(load)history.replaceState({q:id,deep:!(history.state&&history.state.q&&!history.state.deep)},'');else if(how!=='pop'&&!backing)history.pushState({q:id},'',path(id));
+ const s=history.state;if(load)history.replaceState({...s,q:id,sub:undefined,deep:!(s&&s.q&&!s.deep)},'');else if(how!=='pop'&&!backing)history.pushState({q:id},'',path(id));level=history.state?.up||1;
 }
 function shut(){
- if(!open)return;free();
+ if(!open)return;if(fl?.pic)fl.end();free();forget();
  const id=open,held=pulled;pulled=null;open=null;later=null;document.dispatchEvent(new Event('q-home'));updateHead();releaseStudy();snd.ui('close');
  hold(0);
  let t=opts.tile&&opts.tile(id);
@@ -483,18 +601,18 @@ function shut(){
 }
 /* On a touch screen, pulling a case study down from its top shrinks it, and letting go puts it back in its card. */
 let pulled=null;
-function pull(){
+function pull(el,{can,below}){
  let on=0,sx,sy,x=0,y=0,log=[],veil=null,G=null;
- const W=()=>st.clientWidth,H=()=>st.clientHeight,s=()=>1-Math.min(.3,y/900),rd=()=>12+Math.min(26,y/6);
+ const W=()=>el.clientWidth,H=()=>el.clientHeight,s=()=>1-Math.min(.3,y/900),rd=()=>12+Math.min(26,y/6);
  const at=()=>({x:x*.6+W()*(1-s())/2,y,s:s()});
- const put=()=>{const p=at();st.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.s+')';st.style.clipPath='inset(0 round '+rd()/p.s+'px)';veil.style.opacity=1};
+ const put=()=>{const p=at();el.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+p.s+')';el.style.clipPath='inset(0 round '+rd()/p.s+'px)';veil.style.opacity=1};
  const drop=()=>{veil?.remove();veil=null};
- const back=spring(k=>{if(on||pulled||!veil)return;x=k*G[0];y=k*G[1];if(k<.002&&!back.to){drop();st.style.cssText='';x=y=0;return}put()},240,26);
+ const back=spring(k=>{if(on||pulled||!veil)return;x=k*G[0];y=k*G[1];if(k<.002&&!back.to){drop();below()?.classList.add('behind');el.style.cssText='';x=y=0;return}put()},240,26);
  const rest=()=>{G=[x,y];back.set(1,1);back.set(0)};
- st.addEventListener('touchstart',e=>{on=0;if(fl||pulled||e.touches.length>1||st.scrollTop>0||!open||document.documentElement.dataset.app||!$('#v')||e.target.closest('input,.strip,.scr,.wipe,.map,.toc.op,.kyc'))return;on=1;sx=e.touches[0].clientX-x;sy=e.touches[0].clientY-y;log=[]},{passive:true});
- st.addEventListener('touchmove',e=>{
+ el.addEventListener('touchstart',e=>{on=0;if(fl||pulled||e.touches.length>1||el.scrollTop>0||!open||!can()||e.target.closest('input,.strip,.scr,.wipe,.map,.toc.op,.kyc'))return;on=1;sx=e.touches[0].clientX-x;sy=e.touches[0].clientY-y;log=[]},{passive:true});
+ el.addEventListener('touchmove',e=>{
   if(!on)return;const X=e.touches[0].clientX-sx,Y=e.touches[0].clientY-sy;
-  if(on===1){if(Y<=0||Math.abs(X)>Y){on=0;return}on=2;if(!veil){veil=document.createElement('div');veil.className='veil dim';document.body.append(veil)}}
+  if(on===1){if(Y<=0||Math.abs(X)>Y){on=0;return}on=2;if(!veil){veil=document.createElement('div');veil.className='veil dim'+(below()?' up':'');document.body.append(veil);below()?.classList.remove('behind')}}
   if(e.cancelable)e.preventDefault();x=X;y=Math.max(0,Y);log.push([e.timeStamp,Y]);if(log.length>6)log.shift();put();
  },{passive:false});
  const end=e=>{
@@ -504,12 +622,35 @@ function pull(){
    x=y=0;leave();
   }else rest();
  };
- st.addEventListener('touchend',end);st.addEventListener('touchcancel',end);
+ el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
 }
 // Close at once and let the browser's history catch up. If something else was opened meanwhile, it gets its own entry then
 let backing=0;
-function leave(){if(backing){shut();return}if(document.documentElement.dataset.app){location.href='/#own';return}const s=history.state;if(s&&s.q&&!s.deep){backing=1;shut();history.back();return}shut();history.pushState(null,'','/')}
-addEventListener('popstate',e=>{const q=e.state&&e.state.q;if(document.documentElement.dataset.app)return;if(backing){backing=0;if(open)history.pushState({q:open},'',path(open));return}if(!q)shut();else if(open&&open!==q)at(q,()=>paint(q));else if(!open)study(q,null,'pop')});
+// up counts the steps back to the home page: one for a card, one more for each study opened from the end of another
+function leave(){
+ const s=history.state;
+ if(lid?.on){
+  if(backing);else if(s?.landing){backing=1;history.back()}else history.replaceState(s,'',location.pathname);
+  lift(0);return}
+ if(document.documentElement.dataset.app){location.href='/#own';return}
+ if(backing){under.length?outof():shut();return}
+ if(under.length){backing=1;outof();history.back();return}
+ if(s&&s.q&&!s.deep){backing=1;shut();history.go(-(s.up||1));return}
+ shut();history.pushState(null,'','/')}
+addEventListener('popstate',e=>{
+ const s=e.state||{},q=s.q,p=under.at(-1),app=document.documentElement.dataset.app;
+ if(backing){backing=0;
+  // reopened before the browser caught up
+  if(lid?.on){lidUrl();return}if(app)return;
+  if(open){if(open!==q)history.pushState({q:open,up:level},'',path(open))}
+  // closed twice, faster than the browser could follow: go the rest of the way
+  else if(q){if(s.deep)history.pushState(null,'','/');else{backing=1;history.go(-(s.up||1))}}
+  return}
+ if(app)return;
+ if(!q)shut();
+ else if(p&&p.id===q&&p.level===(s.up||1))outof();
+ else if(open&&(open!==q||level!==(s.up||1))){const a=s.sub&&$('.related [data-preview="'+q+'"]',st);if(a&&(s.up||1)===level+1)into(q,a.closest('.related'),1);else at(q,()=>{fl?.end();forget();paint(q);level=s.up||1})}
+ else if(!open)study(q,null,'pop')});
 /* Enlarging a picture is the same move as opening a card: it lifts out of where it sits, on the same spring, and goes back there.
    Click, Esc or a flick closes it, and all of them can turn it around halfway. */
 let zm=null;
@@ -560,7 +701,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)leave()});
 // left and right walk through the case studies, unless the thing in focus uses them itself
 function walk(d){const list=Data.apps.some(a=>a.id===open)?Data.apps:W,n=list[(list.findIndex(w=>w.id===open)+d+list.length)%list.length];if(document.documentElement.dataset.app)location.href=path(n.id);else turn(n.id)}
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.repeat||e.metaKey||e.ctrlKey||e.altKey||document.body.dataset.keys||$('.zm')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
+ if(e.defaultPrevented||e.repeat||e.metaKey||e.ctrlKey||e.altKey||document.body.dataset.keys||$('.zm,#land.open')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
  const d={ArrowLeft:-1,ArrowRight:1}[e.key];
  if(d&&open&&!e.shiftKey){e.preventDefault();walk(d)}else if(e.key==='?')card();
 });
@@ -582,4 +723,4 @@ const soundBtn=()=>'<button class="snd" data-sound aria-pressed="'+snd.on+'" ari
 // a value that follows its target like a spring
 function spring(get,k=170,c=26){let x=0,v=0,to=0,raf=0,l=0;const step=t=>{const d=Math.min(.032,(t-l)/1000||.016);l=t;for(let i=0;i<2;i++){v+=(k*(to-x)-c*v)*d/2;x+=v*d/2}if(Math.abs(to-x)<.0004&&Math.abs(v)<.0004){x=to;v=0;raf=0;get(x,0);return}get(x,v);raf=requestAnimationFrame(step)};return{set(t,now){to=t;if(now||calm){x=t;v=0;get(x,0);return}if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},kick(q){v+=q;if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},get x(){return x},get to(){return to}}}
 function start(o={}){Object.assign(opts,o);reveal($('#page'));$$('[data-snd]').forEach(e=>e.outerHTML=soundBtn());links();clocks();setInterval(clocks,5000);prepare($('#page'));films($('#page'))}
-return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,prepare,page,thrifty,replay,study,need,stage,refocus:refocusOn,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();
+return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,prepare,page,thrifty,replay,study,need,stage,lid:setLid,refocus:refocusOn,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();

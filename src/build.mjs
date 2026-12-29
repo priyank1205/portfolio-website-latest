@@ -33,7 +33,7 @@ const stamp=s=>s.replace(/\/assets\/site\/(?:img\/)?[\w-]+\.(?:webp|woff2|svg)\b
 const size=f=>{const b=fs.readFileSync(f),t=b.toString('latin1',12,16);if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(t==='VP8 ')return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];const v=b.readUInt32LE(21);return[1+(v&16383),1+(v>>14&16383)]};
 const Z=Object.fromEntries(fs.readdirSync(A+'/img').filter(f=>f.endsWith('.webp')).sort().map(f=>[f.slice(0,-5),[...size(A+'/img/'+f),media.get('/assets/site/img/'+f).split('?v=')[1]]]));
 const tiny=JSON.parse(rd('tiny.json'));
-const data=rd('js/data.js').replace('/*SIZES*/{}',()=>JSON.stringify(Z)).replace('/*TINY*/{}',()=>JSON.stringify(tiny.films));
+const data=rd('js/data.js').replace('/*SIZES*/{}',()=>JSON.stringify(Z)).replace('/*TINY*/{}',()=>JSON.stringify(tiny.films)).replace('/*ENDS*/{}',()=>JSON.stringify(JSON.parse(rd('ends.json'))));
 const m={exports:{}};new Function('module',data)(m);const D=m.exports;
 // comments and indents go, nothing else changes
 const lean=s=>s.replace(/^\/\*[\s\S]*?\*\/\n/gm,'').replace(/^\s*\/\/ .*\n/gm,'').replace(/^ +/gm,'').replace(/\n{2,}/g,'\n').trim();

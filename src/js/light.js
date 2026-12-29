@@ -5,7 +5,12 @@ const PAL={atlas:['#f3f0ee','#f15b32','#4a6be0','#f2c248','#b9acf2','#87d6cb'],w
  uk:['#f7ece0','#e08a3c','#f3b562','#b4512b','#ffdca8','#f4c9b4'],all:['#eef0f6','#f0673a','#8f7bf2','#7fd9bf','#d81e55','#ffd9b8'],me:['#eef4f8','#5fa8dc','#f6c9a0','#3f7fb8','#fbe3c4','#f0a088'],history:['#f6f2ea','#e6c79a','#f0a65e','#cdbb9b','#fbe3bd','#e9ded0'],chords:['#f4eef4','#f08a63','#a58cf0','#5fc7a6','#f4d58a','#a9c4f4'],yt:['#f6eeee','#f0525a','#f7a3a0','#c9a0b8','#ffd3cc','#e3dcea'],piano:['#f4ecf4','#f0915a','#a05cb0','#5a4a9c','#ffc68a','#dcb8dc'],energy:['#ebf2f6','#2f7fa8','#5cc4cf','#23517c','#f6cf7c','#bfe0ec'],etymo:['#f8f4ed','#d98047','#96a66f','#1e513f','#efc89c','#e1e9ca'],port:['#f5efea','#f07a3c','#f9b48a','#a8583a','#ffd9bc','#dcd4d0'],tank:['#f0f3f7','#6199da','#85bfea','#415da5','#ffc46a','#afc5ff'],body:['#edf2f6','#4b86b4','#f08a7a','#2c5a86','#f9c9bc','#c2dcec'],
  hero:['#f4f0f2','#ffb27d','#f7a08a','#8f7bf2','#ffd9b8','#c5d6ff']};
 const lin=c=>[1,3,5].map(i=>Math.pow(parseInt(c.slice(i,i+2),16)/255,2.2));
-const L={};for(const k in PAL)L[k]=PAL[k].flatMap(lin);
+/* How strong the light behind a product is. Each colour is taken down a little, then most of the way back towards its own
+   pale ground, so a product is never competing with what's behind it. 1 and 1 is the full colour in the list above.
+   Inside a case study the panels are far bigger than a card, so the light there is thinned out as well. */
+const VIVID=.8,DEPTH=.55,INSIDE=.5;
+const tone=p=>{const P=p.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));return P.flatMap(c=>{const g=.3*c[0]+.59*c[1]+.11*c[2];return c.map((v,i)=>Math.pow(P[0][i]+(g+(v-g)*VIVID-P[0][i])*DEPTH,2.2))})};
+const L={};for(const k in PAL)L[k]=tone(PAL[k]);
 const V='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const N=`precision highp float;uniform vec2 R;uniform float T;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -33,7 +38,7 @@ const ready=()=>{init();if(dead||!gl)return false;if(pf.ok)return true;if(par&&!
 function common(o,s,w,h,t){gl.useProgram(o.p);gl.uniform2f(o.u('R'),w,h);gl.uniform1f(o.u('T'),t);const p=new Float32Array(32),q=new Float32Array(24),now=performance.now();(s.notes||[]).slice(-8).forEach((x,i)=>{p.set([x.x*w/h,x.y,(now-x.t)/1000,x.v],i*4);q.set(x.c,i*3)});gl.uniform4fv(o.u('P'),p);gl.uniform3fv(o.u('Q'),q)}
 /* spec: {fields:[{pal,x,y,w,h,a,seed,sg,full}],mx,my,push,notes}; all positions 0 to 1 of the canvas */
 function draw(c,s,t){const w=c.width,h=c.height;if(!w||!h)return;if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
- {common(pf,s,w,h,t);const C=new Float32Array(54),B=new Float32Array(12),E=new Float32Array(12);s.fields.slice(0,3).forEach((f,i)=>{C.set(f.cols||L[f.pal],i*18);B.set([f.x,f.y,f.w,f.h],i*4);E.set([f.a==null?1:f.a,f.seed||0,f.sg||1,f.full?1:0],i*4)});gl.uniform3fv(pf.u('C'),C);gl.uniform4fv(pf.u('B'),B);gl.uniform4fv(pf.u('E'),E);gl.uniform2f(pf.u('M'),s.mx==null?.5:s.mx,s.my==null?.5:s.my);gl.uniform1f(pf.u('G'),s.push||0)}
+ {common(pf,s,w,h,t);const C=new Float32Array(54),B=new Float32Array(12),E=new Float32Array(12);s.fields.slice(0,3).forEach((f,i)=>{C.set(f.cols||L[f.pal],i*18);B.set([f.x,f.y,f.w,f.h],i*4);E.set([(f.a==null?1:f.a)*(c._st?INSIDE:1),f.seed||0,f.sg||1,f.full?1:0],i*4)});gl.uniform3fv(pf.u('C'),C);gl.uniform4fv(pf.u('B'),B);gl.uniform4fv(pf.u('E'),E);gl.uniform2f(pf.u('M'),s.mx==null?.5:s.mx,s.my==null?.5:s.my);gl.uniform1f(pf.u('G'),s.push||0)}
  gl.drawArrays(gl.TRIANGLES,0,3);const x=c._x||(c._x=c.getContext('2d'));x.clearRect(0,0,w,h);x.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);if(!c._lit){c._lit=1;c.classList.add('lit')}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=new Set();let run=0,last=0;
 const io=new IntersectionObserver(es=>es.forEach(e=>{e.target._see=e.isIntersecting;if(e.isIntersecting){e.target._dirty=1;kick()}}),{rootMargin:'200px'});
@@ -93,4 +98,4 @@ function sky(h){
  return{ground:'rgb('+g+')',cols:new Float32Array(p.map((x,j)=>z(x,q[j]))),stars:z(A[3],B[3]),ink:a>b?'#fff':'#171717',quiet:Math.max(a,b)<9?'90%':'66%'};
 }
 const stars=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.width=c.clientWidth*d,h=c.height=c.clientHeight*d,x=c.getContext('2d');let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle='#fff';for(let i=0;i<150;i++){x.globalAlpha=.15+r()*.75;x.beginPath();x.arc(r()*w,r()*h,(.35+r()*r())*d,0,7);x.fill()}};
-return{PAL,lin,L,sky,stars,grain,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);sizes.observe(c);io.observe(c);return c},drop(c){all.delete(c);sizes.unobserve(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();
+return{PAL,lin,tone,L,sky,stars,grain,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);sizes.observe(c);io.observe(c);return c},drop(c){all.delete(c);sizes.unobserve(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();

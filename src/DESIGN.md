@@ -10,10 +10,11 @@ White paper, with coloured light pooling under each product. The products bring 
 
 - **Type.** Inter Tight at weight 480 for text, 500 for headings. The page itself never goes bolder, and never uses uppercase labels. Newsreader Italic appears only for a few words inside a heading, twice on the whole site.
 - **Three greys.** `--ink` for what you read first, `--soft` for body text and captions, `--faint` for decoration. One line can use two, never three.
-- **Light.** A product sits on a pale tile, in its own five colours, with a fine grain over it so it never bands. Never put a dark gradient over a card, and never let the light follow the pointer. On Khiladipro, the light takes its colour from the screen that is showing.
+- **Light.** A product sits on a pale tile, in its own five colours, with a fine grain over it so it never bands. Never put a dark gradient over a card, and never let the light follow the pointer. On Khiladipro, the light takes its colour from the screen that is showing. Its strength is set once, at the top of `src/js/light.js`: `VIVID` and `DEPTH` for every light, and `INSIDE` for the bigger panels in a case study. 
 - **Shadow says what a thing is.** `--sh-phone` for phones, `--sh-window` for browser windows, `--sh-panel` for crops, `--sh-object` for the My own things cards, `--sh-sheet` for the end of a page.
 - **Ground.** White is content. When the ground changes, the page has ended and something else begins. Under the home page it is the sky over Bengaluru at that minute (`SKY` in `src/js/light.js`). Under a case study it is grey, and the next one is waiting.
 - **Motion.** Anything that moves uses `--sp`. Anything you press can use `--spb`. Colour and opacity use `--d-1` to `--d-3`. Everything stops for people who ask for less motion.
+- **Opening things.** Whatever you press turns into what it opens, and going back returns it to the same spot. A card grows into its study (`fly()` in `src/js/q.js`). The picture at the end of a study grows into the page it shows (`grow()`). Both can be turned around halfway, and both become a short fade for people who ask for less motion.
 - **Things come from somewhere.** A case study grows out of its card and goes back into it. A new screen slides in the way the real app would do it. Nothing just appears.
 - **Pressing.** Cards give a little under a finger or a click. Nothing tilts towards the pointer.
 - **Space.** `--pad` at the page edge, `--gap-x` and `--gap-y` between cards. Inside a card, use `--s-1` to `--s-6`.
@@ -29,7 +30,8 @@ White paper, with coloured light pooling under each product. The products bring 
 4. **The story.** Add it to `D` in `src/js/study.js`, using the pieces below.
 5. **The link preview.** Save a 1200 by 630 JPG as `assets/site/og/<id>.jpg`.
 6. **The first glimpse.** Run `python3 src/tools/tiny.py` (needs Pillow). It makes the tiny blurred pictures that show while the real ones load.
-7. Run `node src/build.mjs`. The page, its address, its tab icon, its list of contents and the Next links are made for you.
+7. **Pictures of other pages.** The CEDA studies and YouTube Summary end with a photo of a real page. If the top of one of those pages changes, retake the photos: serve the site, run `node src/tools/ends.mjs http://localhost:8901`, then `python3 src/tools/tiny.py`, then build.
+8. Run `node src/build.mjs`. The page, its address, its tab icon, its list of contents and the Next links are made for you.
 
 ## Small things that are easy to miss
 
