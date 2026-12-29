@@ -50,9 +50,6 @@ const B=[...apps,
 const JOBS=[['2021 to now','Freelance product designer','Khiladipro, CEDA, Mega Poker'],['2019 to 2021','Product designer','Getmega'],['2018 to 2019','UX designer','Medlife'],['2017','During college','Pakit'],['2014 to 2018','Bachelor of Design','IIT Guwahati']];
 /* ---------- home page markup, written once by the build ---------- */
 const words=(h,n=0)=>h.replace(/<[^>]+>|[^<\s]+/g,x=>x[0]==='<'?x:'<span class="wd" style="--w:'+n+++'">'+x+'</span>');
-// what fans out behind the headline: the work, then the tools
-const fan=()=>{const at=(h,x,y,r,i,w='')=>h.replace('class="','style="--x:'+x+';--y:'+y+';--r:'+r+'deg;--i:'+i+';z-index:'+(9-i)+(w?';--fw:'+w:'')+'" class="x '),pic=(n,c)=>'<span class="'+c+'"><span class="fr">'+im(n,'on').replace('<img','<img fetchpriority="low"')+'</span></span>';
- return'<div class="fans" aria-hidden="true"><div class="fn">'+at(pic('mp-add','film ph'),0,30,0,0)+at(pic('gf-lobby','film ph'),-98,40,-8,1)+at(pic('jack-up','film ph'),98,40,8,2)+at(pic('sedp-compare','film wn'),0,-88,0,3,300)+'</div><div class="fn">'+at(pic('thumb-atlas','ob3'),0,72,0,0,246)+at(pic('thumb-piano','ob3'),-106,-46,-9,1,132)+at(pic('thumb-etymo','ob3'),4,-78,3,2,122)+at(pic('thumb-body','ob3'),110,-42,10,3,122)+'</div></div>'};
 // Choose the smaller artwork only when it provides enough physical pixels.
 const thumb=(n,id,sizes)=>now(n,'','loading="lazy"'+(Z['thumb-'+id]?' srcset="'+url('thumb-'+id)+' '+Z['thumb-'+id][0]+'w, '+url(n)+' '+Z[n][0]+'w" sizes="'+sizes+'"':''));
 const card=(w,i)=>'<a class="it"'+(i>1?' data-r':'')+' style="--i:'+i%2+'" data-study="'+w.id+'" href="'+L+w.u+'.html"><span class="t" data-id="'+w.id+'"><span class="o">'+film(w.id,'',i===1?'srcset="'+url('thumb-sedp')+' 860w, '+url('sedp-hover')+' 1500w" sizes="(max-width:760px) 88vw, min(40vw, 425px)"':i?'loading="lazy"':'fetchpriority="high"')+'</span></span><span class="cp"><span class="roll"><span>'+w.name+'<i class="pf">'+w.plat+'</i></span><span>'+w.title+'</span></span><span class="s">'+w.year+'</span></span></a>';
@@ -96,5 +93,5 @@ function metadata(w){
   {'@type':'ProfilePage',mainEntity:{...author,jobTitle:'Senior product designer',image:origin+'/assets/site/img/portrait.webp',sameAs:[LINKS.linkedin,LINKS.github]}})};
  return {title,desc,path,url,og,icon:og,image,json:JSON.stringify(schema).replaceAll('<','\\u003c')};
 }
-return{metadata,pages,MAIL,L,LINKS,Z,TINY,url,src,im,now,F,film,fan,W,apps,O,JOBS,words,work,things,jobs}})();
+return{metadata,pages,MAIL,L,LINKS,Z,TINY,url,src,im,now,F,film,W,apps,O,JOBS,words,work,things,jobs}})();
 if(typeof module!=='undefined')module.exports=Data;

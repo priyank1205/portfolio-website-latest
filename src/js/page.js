@@ -28,12 +28,6 @@ const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h
 {const nt=S.notes(),c=$('#uk .gl');S.uke($('#u'),{on:(x,y,a,h)=>nt.add(c,x,y,a,h),chord:n=>$('#cn').textContent=n});Light.add(c,()=>({fields:[{pal:'uk',x:.5,y:.5,w:.5,h:.52,a:.84,seed:2}],notes:nt.a}),.5)}
 Things($('#bn'));
 S.glow($('.me'),'me',{rest:.86,w:.46,h:.5});
-/* two words in the headline open onto the work behind them */
-{const he=$('.hero'),fs=$$('.fn',he),wo=$$('.wo',he);let cu=-1,tm;S.glow(fs[0],'hero',{rest:.9,w:.42,h:.42});S.glow(fs[1],'yt',{rest:.9,w:.42,h:.42});
- const load=()=>$$('img',he).forEach(i=>Q.fill(i)),set=i=>{clearTimeout(tm);if(i===cu)return;cu=i;load();if(i>=0)Q.snd.ui('detent');he.classList.toggle('on',i>=0);wo.forEach((w,j)=>{w.classList.toggle('cur',i===j);w.setAttribute('aria-pressed',i===j);fs[j].classList.toggle('on',i===j)})};
- wo.forEach((w,i)=>{if(fine){w.onpointerenter=()=>{clearTimeout(tm);tm=setTimeout(()=>set(i),70)};w.onpointerleave=()=>{clearTimeout(tm);tm=setTimeout(()=>set(-1),90)}}
-  w.onclick=()=>set(fine?i:cu===i?-1:i);w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(cu===i?-1:i)}else if(e.key==='Escape')set(-1)};w.onblur=()=>fine&&set(-1)});
- if(fine)Q.page.then(()=>idle(load))}
 /* behind the sheet: the sky over Bengaluru at this minute */
 let sky=null,ground='';{const fo=$('#under'),st=$('.str',fo);let was=-1,rw=0;
  const at=()=>{const t=Q.time(),m=t.h*60+t.m;if(m===was)return;was=m;const s=Light.sky(m/60);sky=s.cols;ground=s.ground;fo.style.setProperty('--sky',ground);fo.style.setProperty('--ux',s.ink);fo.style.setProperty('--um',s.quiet);st.style.opacity=s.stars;if(s.stars&&!rw){rw=st.clientWidth;Light.stars(st)}};
@@ -66,7 +60,7 @@ else if(!rs.app)document.addEventListener('q-home',home,{once:true});
 if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
 /* the rest: loaded once the page is up and quiet */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
-const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'));About.sign($('#sig'))})})).catch(()=>{});
+const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'))})})).catch(()=>{});
 const go=()=>idle(()=>{idle(()=>Q.snd.ready());
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);

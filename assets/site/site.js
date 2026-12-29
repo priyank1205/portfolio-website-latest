@@ -44,8 +44,6 @@ const B=[...apps,
 {id:'energy',name:'TerraEnergy',line:'From an energy headline to the routes it hits',kind:'Web',url:'https://priyank1205.github.io/terraenergy/'}];
 const JOBS=[['2021 to now','Freelance product designer','Khiladipro, CEDA, Mega Poker'],['2019 to 2021','Product designer','Getmega'],['2018 to 2019','UX designer','Medlife'],['2017','During college','Pakit'],['2014 to 2018','Bachelor of Design','IIT Guwahati']];
 const words=(h,n=0)=>h.replace(/<[^>]+>|[^<\s]+/g,x=>x[0]==='<'?x:'<span class="wd" style="--w:'+n+++'">'+x+'</span>');
-const fan=()=>{const at=(h,x,y,r,i,w='')=>h.replace('class="','style="--x:'+x+';--y:'+y+';--r:'+r+'deg;--i:'+i+';z-index:'+(9-i)+(w?';--fw:'+w:'')+'" class="x '),pic=(n,c)=>'<span class="'+c+'"><span class="fr">'+im(n,'on').replace('<img','<img fetchpriority="low"')+'</span></span>';
-return'<div class="fans" aria-hidden="true"><div class="fn">'+at(pic('mp-add','film ph'),0,30,0,0)+at(pic('gf-lobby','film ph'),-98,40,-8,1)+at(pic('jack-up','film ph'),98,40,8,2)+at(pic('sedp-compare','film wn'),0,-88,0,3,300)+'</div><div class="fn">'+at(pic('thumb-atlas','ob3'),0,72,0,0,246)+at(pic('thumb-piano','ob3'),-106,-46,-9,1,132)+at(pic('thumb-etymo','ob3'),4,-78,3,2,122)+at(pic('thumb-body','ob3'),110,-42,10,3,122)+'</div></div>'};
 const thumb=(n,id,sizes)=>now(n,'','loading="lazy"'+(Z['thumb-'+id]?' srcset="'+url('thumb-'+id)+' '+Z['thumb-'+id][0]+'w, '+url(n)+' '+Z[n][0]+'w" sizes="'+sizes+'"':''));
 const card=(w,i)=>'<a class="it"'+(i>1?' data-r':'')+' style="--i:'+i%2+'" data-study="'+w.id+'" href="'+L+w.u+'.html"><span class="t" data-id="'+w.id+'"><span class="o">'+film(w.id,'',i===1?'srcset="'+url('thumb-sedp')+' 860w, '+url('sedp-hover')+' 1500w" sizes="(max-width:760px) 88vw, min(40vw, 425px)"':i?'loading="lazy"':'fetchpriority="high"')+'</span></span><span class="cp"><span class="roll"><span>'+w.name+'<i class="pf">'+w.plat+'</i></span><span>'+w.title+'</span></span><span class="s">'+w.year+'</span></span></a>';
 const work=()=>{const k=W.map(card);k.splice(3,0,'<div class="it" data-r style="--i:1"><div class="t" id="uk"><canvas class="gl" aria-hidden="true"></canvas><div class="o"><div id="u" class="ukw" data-mute>'+thumb('uke','uke','(max-width:760px) 100vw, min(55vw, 610px)').replace('class=""','class="uka"')+'</div></div></div><p class="cp"><span class="roll"><span>Ukulele</span><span>Not a project. Go on, strum it</span></span><span class="s" id="cn">C</span></p></div>');return k.join('')};
@@ -86,7 +84,7 @@ const schema={'@context':'https://schema.org',name:title,url,description:desc,im
 {'@type':'ProfilePage',mainEntity:{...author,jobTitle:'Senior product designer',image:origin+'/assets/site/img/portrait.webp?v=2b75aee53cd1',sameAs:[LINKS.linkedin,LINKS.github]}})};
 return {title,desc,path,url,og,icon:og,image,json:JSON.stringify(schema).replaceAll('<','\\u003c')};
 }
-return{metadata,pages,MAIL,L,LINKS,Z,TINY,url,src,im,now,F,film,fan,W,apps,O,JOBS,words,work,things,jobs}})();
+return{metadata,pages,MAIL,L,LINKS,Z,TINY,url,src,im,now,F,film,W,apps,O,JOBS,words,work,things,jobs}})();
 if(typeof module!=='undefined')module.exports=Data;
 const Q=(()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -530,11 +528,6 @@ const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h
 {const nt=S.notes(),c=$('#uk .gl');S.uke($('#u'),{on:(x,y,a,h)=>nt.add(c,x,y,a,h),chord:n=>$('#cn').textContent=n});Light.add(c,()=>({fields:[{pal:'uk',x:.5,y:.5,w:.5,h:.52,a:.84,seed:2}],notes:nt.a}),.5)}
 Things($('#bn'));
 S.glow($('.me'),'me',{rest:.86,w:.46,h:.5});
-{const he=$('.hero'),fs=$$('.fn',he),wo=$$('.wo',he);let cu=-1,tm;S.glow(fs[0],'hero',{rest:.9,w:.42,h:.42});S.glow(fs[1],'yt',{rest:.9,w:.42,h:.42});
-const load=()=>$$('img',he).forEach(i=>Q.fill(i)),set=i=>{clearTimeout(tm);if(i===cu)return;cu=i;load();if(i>=0)Q.snd.ui('detent');he.classList.toggle('on',i>=0);wo.forEach((w,j)=>{w.classList.toggle('cur',i===j);w.setAttribute('aria-pressed',i===j);fs[j].classList.toggle('on',i===j)})};
-wo.forEach((w,i)=>{if(fine){w.onpointerenter=()=>{clearTimeout(tm);tm=setTimeout(()=>set(i),70)};w.onpointerleave=()=>{clearTimeout(tm);tm=setTimeout(()=>set(-1),90)}}
-w.onclick=()=>set(fine?i:cu===i?-1:i);w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(cu===i?-1:i)}else if(e.key==='Escape')set(-1)};w.onblur=()=>fine&&set(-1)});
-if(fine)Q.page.then(()=>idle(load))}
 let sky=null,ground='';{const fo=$('#under'),st=$('.str',fo);let was=-1,rw=0;
 const at=()=>{const t=Q.time(),m=t.h*60+t.m;if(m===was)return;was=m;const s=Light.sky(m/60);sky=s.cols;ground=s.ground;fo.style.setProperty('--sky',ground);fo.style.setProperty('--ux',s.ink);fo.style.setProperty('--um',s.quiet);st.style.opacity=s.stars;if(s.stars&&!rw){rw=st.clientWidth;Light.stars(st)}};
 at();setInterval(at,5000);new ResizeObserver(()=>{if(rw&&st.clientWidth!==rw){rw=st.clientWidth;Light.stars(st)}}).observe(fo)}
@@ -562,7 +555,7 @@ if(!id)home();
 else if(!rs.app)document.addEventListener('q-home',home,{once:true});
 if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
-const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'));About.sign($('#sig'))})})).catch(()=>{});
+const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'))})})).catch(()=>{});
 const go=()=>idle(()=>{idle(()=>Q.snd.ready());
 if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);

@@ -1,13 +1,5 @@
 /* About. The same cards as everything else, but these are about a person, so each one does something. */
 em.it2{font-family:N,Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.016em;font-size:1.06em}
-.hero{position:relative}
-/* two words in the headline open */
-.wo{cursor:pointer;outline-offset:2px;background:linear-gradient(90deg,currentColor 50%,transparent 0) 0 96%/7px 1.5px repeat-x;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:color .3s;animation:un .5s 1.1s backwards}@keyframes un{from{background-size:7px 0}}
-.hero h1{transition:color .3s}.hero.on h1{color:#c9c9c9}.hero.on .cur{color:var(--ink)}
-.fans{position:absolute;left:72%;top:50%;width:460px;height:380px;translate:-50% calc(-50% - 22px);pointer-events:none;z-index:2;--fk:.8}.fn{position:absolute;inset:0}.fn>.gl{opacity:0!important;transition:opacity .5s!important}.fn.on>.gl{opacity:1!important}.fn>.gn{display:none}
-.fans .x{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(56px) scale(.72);opacity:0;transition:transform .5s var(--sp),opacity .2s}.fans .x.ph{height:calc(290px*var(--fk))}.fans .x.wn,.fans .x.ob3{width:calc(var(--fw)*var(--fk)*1px)}
-.fans .ob3{display:block;border-radius:10px;overflow:hidden;box-shadow:var(--sh-object)}.fans .ob3 img{width:100%;height:auto}
-.fn.on .x{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--fk)*1px),calc(var(--y)*var(--fk)*1px)) rotate(var(--r));transition:transform .9s var(--spb) calc(var(--i)*45ms),opacity var(--d-2) calc(var(--i)*45ms)}
 .hero h1{font-size:clamp(33px,3.7vw,54px);line-height:1.12;letter-spacing:-.02em;max-width:none}
 /* the rabbit hole */
 .hole{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);height:min(560px,72vh);min-height:460px;background:var(--tile);border-radius:var(--r-card);padding:14px;overflow:hidden}
@@ -39,15 +31,13 @@ em.it2{font-family:N,Georgia,serif;font-style:italic;font-weight:400;letter-spac
 .mp2 .b{position:absolute;top:0;width:8.2%;height:60%;translate:-50% 0;z-index:2;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#070708,#2b2b2f 14%,#19191c 80%,#060607);box-shadow:inset 0 -6px 5px -3px rgba(255,255,255,.13),0 4px 5px rgba(0,0,0,.35);cursor:pointer}.mp2 .b.d{height:59%;box-shadow:inset 0 -3px 4px -2px rgba(255,255,255,.1),0 2px 2px rgba(0,0,0,.4)}
 /* what is behind the page: the light that sits under every card, all of it at once */
 html{background:var(--under)}body{background:var(--under)!important}.edge{position:relative;z-index:2;height:0;pointer-events:none}.edge::before{content:"";position:absolute;left:8px;right:8px;bottom:0;height:80px;border-radius:0 0 var(--r-sheet) var(--r-sheet);box-shadow:var(--sh-sheet)}
-.sig{padding:20px 0 0}.sig canvas{display:block;width:212px;aspect-ratio:455/353}
 /* the footer is the sky over Bengaluru right now. page.js sets --sky, and --ux for the words on it */
 .under{height:min(600px,76vh)!important;color:var(--ux,var(--ink))!important;background:var(--sky,var(--under))}.under .m{color:color-mix(in srgb,var(--ux,var(--ink)) var(--um,66%),transparent)!important}.under ul a{opacity:1!important}
 .str{position:absolute!important;left:0;top:0;width:100%;height:62%;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent);pointer-events:none}
 .under .bt3{display:flex;justify-content:space-between;align-items:center;gap:var(--s-5);padding:0 calc(var(--pad) + 4px) 22px}.under .bt3 ul{display:flex;gap:22px;padding:0}.under .bt3 ul a,.under .bt3 button{padding:8px 0;transition:opacity var(--d-1)}
 @media (hover:hover) and (pointer:fine){.under .m:hover{color:inherit!important}.under .bt3 ul a:hover{opacity:.55!important}.hole .nx2 button:hover{color:var(--soft)}}
 @media (max-width:1020px) and (min-width:761px){.me4{grid-template-columns:1fr 1fr}.me4 .t{aspect-ratio:4/3}.brd{width:50%}.mp2{width:62%}}
-@media (max-width:1240px){.fans{--fk:.62;left:74%;width:360px}}
-@media (max-width:760px){.fans{position:relative;left:50%;top:0;translate:-50% 0;width:min(100%,340px);height:0;transition:height .7s var(--sp);--fk:.82}.hero.on .fans{height:290px}.fn{inset:auto 0 0;height:290px}.hero h1{font-size:31px}.hero h1 br{display:none}
+@media (max-width:760px){.hero h1{font-size:31px}.hero h1 br{display:none}
 .hole{display:flex;flex-direction:column-reverse;height:auto;min-height:0;padding:10px}.pit{height:auto;aspect-ratio:1.16;flex:none}.hole .tx2{padding:20px 10px 8px}.hole .was{display:none}.hole .qn{font-size:24px;margin:0}.hole .an{font-size:var(--t-body);min-height:5.8em;margin-top:9px}.hole .nx2{margin-top:10px}.hole .nx2 kbd{display:none}.key{scale:.9}
 .me4{grid-template-columns:1fr 1fr;gap:24px 10px}.me4 .t{border-radius:15px;aspect-ratio:1/1.06}.me4 .tc{font-size:var(--t-note);margin-top:9px}.brd{width:76%}.mp2{width:82%}
 .under{height:min(540px,78svh)!important}.under .bt3 ul{flex-wrap:wrap;gap:0 20px!important;white-space:nowrap}.under .bt3{flex-direction:column;align-items:flex-start;gap:var(--s-2);padding-bottom:18px}}

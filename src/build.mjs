@@ -40,7 +40,7 @@ const lean=s=>s.replace(/^\/\*[\s\S]*?\*\/\n/gm,'').replace(/^\s*\/\/ .*\n/gm,''
 const css=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n+/g,'').trim();
 const put=(name,s)=>{s=stamp(s);fs.writeFileSync(A+'/'+name,s);return version(name,s)};
 const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(f=>rd('js/'+f+'.js'))].map(lean).join('\n')),'more.js':put('more.js',['study','about'].map(f=>lean(rd('js/'+f+'.js').replace('/*TINY*/{}',()=>JSON.stringify(tiny.study)))).join('\n')),'study.css':put('study.css',css(rd('css/study.css'))),'synth.js':put('synth.js',lean(rd('js/synth.js'))),
- css:css(['tokens','q','s','things','about','page'].map(f=>rd('css/'+f+'.css')).join('\n')),work:D.work(),things:D.things(),count:D.O.length,jobs:D.jobs(),fan:D.fan()};
+ css:css(['tokens','q','s','things','about','page'].map(f=>rd('css/'+f+'.css')).join('\n')),work:D.work(),things:D.things(),count:D.O.length,jobs:D.jobs()};
 const fill=(s,v)=>s.replace(/\{\{h1:(.*?)\}\}/g,(_,h)=>D.words(h)).replace(/\{\{([\w.]+)\}\}/g,(_,k)=>{if(!(k in v))throw Error('missing '+k);return v[k]});
 const body=rd('body.html').trim(),esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 const italic='<link rel="preload" as="font" type="font/woff2" href="/assets/site/newsreader-italic.woff2" crossorigin>';
