@@ -16,7 +16,7 @@ export function readingCopy(Data,w,key,source){
  const lead=article.slice(0,article.indexOf('<section')).replaceAll(' data-r','')
   .replace(/src="data:image[^"]+" data-src="([^"]+)" data-full/g,'src="$1" data-full');
  const utility=key==='utility'?' utility-study '+w.u:'';
- const top='<div class="top"><a href="/'+(key?'#own':'')+'">Back</a><span class="now2">'+w.name+'</span><a href="/projects/'+next.u+'.html">Next</a></div>';
+ const top='<div class="top"><a href="/'+(key?'#own':'')+'">Back</a><div class="toc"><div class="pill"><span class="pt"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6"/></svg><span class="now2"><span>'+w.name+'</span></span></span></div></div><a href="/projects/'+next.u+'.html">Next</a></div>';
  const copy='<main id="reading-copy" class="st open"><div class="pg0">'+top+'<article class="cs'+utility+'">'+lead+
   sections.join('').replaceAll(' data-r','')+'</article></div></main>';
  if(key!=='yt')return copy;

@@ -1,5 +1,5 @@
 /* Design tokens. Every page is made from these. Change a value here and it changes everywhere.
-   src/DESIGN.md says when to use which; open src/styles.html to see them. */
+   src/DESIGN.md says when to use which; open /made.html to see them. */
 :root{
  /* Colour */
  --ink:#171717; /* Headings, names, anything you read first */
@@ -8,7 +8,7 @@
  --bg:#fff; /* The sheet every page sits on */
  --tile:#f5f5f5; /* Behind a product, under its light */
  --line:#ececec; /* Rules between rows */
- --under:#f1f0ef; /* The ground under the home page */
+ --under:#f1f0ef; /* Under the home page, before the sky is drawn */
  --ground:#ecebe9; /* The ground under a case study, where Next lives */
  --hair:rgba(0,0,0,.05); /* A hairline around white things on white */
  /* Type size */

@@ -28,19 +28,30 @@ const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h
 {const nt=S.notes(),c=$('#uk .gl');S.uke($('#u'),{on:(x,y,a,h)=>nt.add(c,x,y,a,h),chord:n=>$('#cn').textContent=n});Light.add(c,()=>({fields:[{pal:'uk',x:.5,y:.5,w:.5,h:.52,a:.84,seed:2}],notes:nt.a}),.5)}
 Things($('#bn'));
 S.glow($('.me'),'me',{rest:.86,w:.46,h:.5});
-/* behind the sheet: every colour on the page, in one pool of light */
-let up=0;{const sk=$('#sky'),fo=$('#under');let mx=.5,my=.5;const sx=Q.spring(v=>mx=v,40,12),sy=Q.spring(v=>my=v,40,12);sx.set(.5,1);sy.set(.5,1);if(fine){fo.addEventListener('pointermove',e=>{const r=fo.getBoundingClientRect();sx.set((e.clientX-r.x)/r.width);sy.set((e.clientY-r.y)/r.height)});fo.addEventListener('pointerleave',()=>{sx.set(.5);sy.set(.5)})}
-Light.add(sk,()=>up>0||calm?{fields:[{pal:'hero',x:.5+(mx-.5)*.16,y:.98+(my-.5)*.1,w:.74,h:.6*(.55+.45*up),a:.25+.6*up,seed:3,sg:-1}],mx,my,push:.8}:null,.35)}
-const top=()=>scrollTo({top:0});$('[data-top]').onclick=top;$('[data-home]').onclick=e=>{e.preventDefault();top()};
+/* two words in the headline open onto the work behind them */
+{const he=$('.hero'),fs=$$('.fn',he),wo=$$('.wo',he);let cu=-1,tm;S.glow(fs[0],'hero',{rest:.9,w:.42,h:.42});S.glow(fs[1],'yt',{rest:.9,w:.42,h:.42});
+ const load=()=>$$('img',he).forEach(i=>Q.fill(i)),set=i=>{clearTimeout(tm);if(i===cu)return;cu=i;load();if(i>=0)Q.snd.ui('detent');he.classList.toggle('on',i>=0);wo.forEach((w,j)=>{w.classList.toggle('cur',i===j);w.setAttribute('aria-pressed',i===j);fs[j].classList.toggle('on',i===j)})};
+ wo.forEach((w,i)=>{if(fine){w.onpointerenter=()=>{clearTimeout(tm);tm=setTimeout(()=>set(i),70)};w.onpointerleave=()=>{clearTimeout(tm);tm=setTimeout(()=>set(-1),90)}}
+  w.onclick=()=>set(fine?i:cu===i?-1:i);w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(cu===i?-1:i)}else if(e.key==='Escape')set(-1)};w.onblur=()=>fine&&set(-1)});
+ if(fine)Q.page.then(()=>idle(load))}
+/* behind the sheet: the sky over Bengaluru at this minute */
+let sky=null,ground='';{const fo=$('#under'),st=$('.str',fo);let was=-1,rw=0;
+ const at=()=>{const t=Q.time(),m=t.h*60+t.m;if(m===was)return;was=m;const s=Light.sky(m/60);sky=s.cols;ground=s.ground;fo.style.setProperty('--sky',ground);fo.style.setProperty('--ux',s.ink);fo.style.setProperty('--um',s.quiet);st.style.opacity=s.stars;if(s.stars&&!rw){rw=st.clientWidth;Light.stars(st)}};
+ at();setInterval(at,5000);new ResizeObserver(()=>{if(rw&&st.clientWidth!==rw){rw=st.clientWidth;Light.stars(st)}}).observe(fo)}
+let up=0;{const sk=$('#sky'),fo=$('#under');Light.grain(sk);let mx=.5,my=.5;const sx=Q.spring(v=>mx=v,40,12),sy=Q.spring(v=>my=v,40,12);sx.set(.5,1);sy.set(.5,1);if(fine){fo.addEventListener('pointermove',e=>{const r=fo.getBoundingClientRect();sx.set((e.clientX-r.x)/r.width);sy.set((e.clientY-r.y)/r.height)});fo.addEventListener('pointerleave',()=>{sx.set(.5);sy.set(.5)})}
+Light.add(sk,()=>up>0||calm?{fields:[{pal:'hero',cols:sky,x:.5+(mx-.5)*.16,y:.98+(my-.5)*.1,w:.74,h:.6*(.55+.45*up),a:.25+.6*up,seed:3,sg:-1}],mx,my,push:.8}:null,.35)}
+const top=()=>scrollTo({top:0});$('[data-top]').onclick=top;$$('[data-home]').forEach(a=>a.onclick=e=>{e.preventDefault();top()});
 {const h=Q.time().h;$('#hr').textContent=h>=23||h<7?'so I’m probably asleep. Email still works.':h<19?'so I’m probably at my desk.':'so I’m probably off work.'}
 /* scrolling: the tabs follow, and the sheet lifts off the footer. Positions are measured when the page changes size, never while it moves */
-S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g');let act=tb[0],H=0,SB=0,at=[],tk=0,off=null;
+S.melt();const ml=$('.melt'),sh=$('#sheet'),tp=$('.tp2'),tb=$$('.tabs a'),g=$('.tabs .g');const bar=$('.bar',sh);let act=tb[0],H=0,SB=0,BT=0,at=[],tk=0,off=null,stuck=null,low=false;
 const glide=()=>{g.style.width=act.offsetWidth+'px';g.style.transform='translateX('+act.offsetLeft+'px)'};
 const lift=Q.sheetLift(sh,tp);
 const move=()=>{tk=0;const y=scrollY,gp=H-(SB-y);let c=0;at.forEach((t,i)=>{if(t-y<H*.45)c=i});if(tb[c]!==act){act.removeAttribute('aria-current');act=tb[c];act.setAttribute('aria-current','true');glide()}
  const o=gp>-40;if(o!==off){off=o;ml.classList.toggle('off',o)}
- up=lift(gp,H)};
-const measure=()=>{H=innerHeight;SB=sh.offsetTop+sh.offsetHeight;at=tb.map(a=>$(a.getAttribute('href')).getBoundingClientRect().top+scrollY);glide();move()};
+ up=lift(gp,H);const k=y>BT;if(k!==stuck){stuck=k;bar.classList.toggle('dn',k)}
+ // past the end of the page, a bounce shows the sky and not the paper
+ if(gp>0!==low){low=!low;root.style.background=low?ground:'';document.body.style.setProperty('background',low?ground:'','important')}};
+const measure=()=>{H=innerHeight;BT=$('.hero').getBoundingClientRect().bottom+scrollY-1;{const t=$('.tabs');bar.style.setProperty('--tx',innerWidth>760?Math.max(0,(bar.clientWidth-t.offsetWidth)/2-t.offsetLeft)+'px':'0px')}SB=sh.offsetTop+sh.offsetHeight;at=tb.map(a=>$(a.getAttribute('href')).getBoundingClientRect().top+scrollY);glide();move()};
 new ResizeObserver(measure).observe(sh);addEventListener('resize',measure);addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(move)},{passive:true});
 document.fonts.ready.then(glide);
 tb.forEach((a,i)=>a.onclick=e=>{e.preventDefault();scrollTo({top:i?at[i]-(i===1?-34:-20):$('.bar').offsetTop})});
@@ -55,7 +66,7 @@ else if(!rs.app)document.addEventListener('q-home',home,{once:true});
 if(id){const h=history.state,q=location.pathname.startsWith('/projects/')&&(h&&h.q||id);if(q)Promise.resolve(Q.study(q,null,'load')).finally(()=>root.classList.remove('deep'));else root.classList.remove('deep')}
 /* the rest: loaded once the page is up and quiet */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,300);
-const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'))})})).catch(()=>{});
+const rest=()=>Q.need().then(()=>idle(()=>{About.hole($('#hole'));idle(()=>{About.four($('#four'));Q.reveal($('#four'));About.sign($('#sig'))})})).catch(()=>{});
 const go=()=>idle(()=>{idle(()=>Q.snd.ready());
  if(location.hostname==='priyank.design')setTimeout(()=>idle(()=>{window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};load('https://www.clarity.ms/tag/xypmua4aww').catch(()=>{});load('/assets/js/analytics.js?v=2').catch(()=>{})}),1500)});
 document.readyState==='complete'?go():addEventListener('load',go);

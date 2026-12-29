@@ -1,6 +1,6 @@
 # The design, and how to make more of it
 
-Every colour, size, shadow and movement on the site has a name in `src/css/tokens.css`. Open `src/styles.html` in a browser to see them all. The build redraws that page from the tokens, so it is never out of date.
+Every colour, size, shadow and movement on the site has a name in `src/css/tokens.css`. Open `/made.html` to see them all, live. The build redraws that page from the tokens, so it is never out of date.
 
 ## The idea
 
@@ -10,10 +10,12 @@ White paper, with coloured light pooling under each product. The products bring 
 
 - **Type.** Inter Tight at weight 480 for text, 500 for headings. The page itself never goes bolder, and never uses uppercase labels. Newsreader Italic appears only for a few words inside a heading, twice on the whole site.
 - **Three greys.** `--ink` for what you read first, `--soft` for body text and captions, `--faint` for decoration. One line can use two, never three.
-- **Light.** A product sits on a pale tile, in its own five colours. Never put a dark gradient over a card, and never let the light follow the pointer.
+- **Light.** A product sits on a pale tile, in its own five colours, with a fine grain over it so it never bands. Never put a dark gradient over a card, and never let the light follow the pointer. On Khiladipro, the light takes its colour from the screen that is showing.
 - **Shadow says what a thing is.** `--sh-phone` for phones, `--sh-window` for browser windows, `--sh-panel` for crops, `--sh-object` for the My own things cards, `--sh-sheet` for the end of a page.
-- **Ground.** White is content. When the ground turns grey, the page has ended and something else begins: the footer, or the next case study.
+- **Ground.** White is content. When the ground changes, the page has ended and something else begins. Under the home page it is the sky over Bengaluru at that minute (`SKY` in `src/js/light.js`). Under a case study it is grey, and the next one is waiting.
 - **Motion.** Anything that moves uses `--sp`. Anything you press can use `--spb`. Colour and opacity use `--d-1` to `--d-3`. Everything stops for people who ask for less motion.
+- **Things come from somewhere.** A case study grows out of its card and goes back into it. A new screen slides in the way the real app would do it. Nothing just appears.
+- **Pressing.** Cards give a little under a finger or a click. Nothing tilts towards the pointer.
 - **Space.** `--pad` at the page edge, `--gap-x` and `--gap-y` between cards. Inside a card, use `--s-1` to `--s-6`.
 - **Before and after.** Old screens are grey and tagged Before, so nobody mistakes them for my work.
 - **Phones.** One breakpoint at 760px. Cards go to one column, or two for small ones.
@@ -22,11 +24,20 @@ White paper, with coloured light pooling under each product. The products bring 
 ## Add a case study
 
 1. **Pictures.** Save them as WebP in `assets/site/img/`. Phones about 540 wide, browser windows about 1500.
-2. **The card.** Add a line to `W` in `src/js/data.js`: id, name, year, role, title, one-line summary, and the address (`u`). Add its platform under `plat`, and its film to `F`.
+2. **The card.** Add a line to `W` in `src/js/data.js`: id, name, year, role, title, one-line summary, and the address (`u`). Add its platform under `plat`, and its film to `F`. Each step of a film is a picture, how long it stays, where the finger taps, and how the next screen arrives: `'sheet'` slides up, `'push'` comes from the right, nothing means a cut.
 3. **The light.** Add its colours to `PAL` in `src/js/light.js`: a pale ground, then five colours taken from the product. Give it a seed in `SD` in `src/js/s.js`.
 4. **The story.** Add it to `D` in `src/js/study.js`, using the pieces below.
 5. **The link preview.** Save a 1200 by 630 JPG as `assets/site/og/<id>.jpg`.
-6. Run `node src/build.mjs`. The page, its address and the Next links are made for you.
+6. **The first glimpse.** Run `python3 src/tools/tiny.py` (needs Pillow). It makes the tiny blurred pictures that show while the real ones load.
+7. Run `node src/build.mjs`. The page, its address, its tab icon, its list of contents and the Next links are made for you.
+
+## Small things that are easy to miss
+
+- **Contents.** The title at the top of a case study opens a list made from the `sc` headings, so keep those short.
+- **Keys.** `?` opens the card. `C` copies the email, the arrows move between case studies, `Esc` goes back. The list is `KEYS` in `src/js/q.js`.
+- **Closing on a phone.** Pull down from the top of a case study.
+- **Tab icons.** Drawn by the build from each project's own colours.
+- **Resume.** `/resume.html` is made from `JOBS`, `W` and `apps` in `src/js/data.js`, with a few lines of its own in `src/pages.mjs`. It must print on one sheet, on both A4 and Letter.
 
 ## The pieces of a case study
 

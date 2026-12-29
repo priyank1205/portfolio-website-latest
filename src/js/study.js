@@ -1,5 +1,7 @@
 /* Case studies for Sheet. Each idea gets a short heading, a paragraph, and a real screen you can handle. */
 const Study=(()=>{
+// tiny blurred copies of the screens below, filled in by the build
+Object.assign(Data.TINY,/*TINY*/{});
 const{$,$$,W,film,fine,calm,snd,NOTE,wait}=Q,im=(n,c)=>Q.im(n,c||'');
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const sc=(h,...p)=>'<section class="sc" data-r><h2>'+h+'</h2><div class="bd">'+p.map(x=>'<p>'+x+'</p>').join('')+'</div></section>';
@@ -122,16 +124,19 @@ ag:{f:[['Role','Sole designer'],['For','CEDA, Ashoka University'],['When','2022 
  +relatedStudy('sedp','sedp-study','CEDA data portal','On the portal, you can put two maps side by side. Each keeps its own year and filters, so you can see what changed.')}};
 const BILL=[['Add cash','₹500','',47.6,4.6],['GST, 28%','−₹140','Tax on every deposit.',51.7,4.5],['GST cashback','+₹140','Mega Poker pays it back.',55.7,6.2],['Added to deposit','₹500','',63.3,4.6],['Bonus','+₹250','Goes to a separate, locked wallet.',67.8,6.4],['You receive','₹750','',77,5.8]];
 const TP={ph:'.4635'};
+// the top line: back, where you are, next. The title opens a list of the headings
+const RING='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6"/></svg>';
+const top=(a,name,b)=>'<div class="top">'+a+'<div class="toc"><div class="pill"><button class="pt" aria-label="Contents">'+RING+'<span class="now2"><span>'+name+'</span></span></button><ul></ul></div></div>'+b+'</div>';
 const GO='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 function appLayout(w,n){
  const utility=['port','wiz'].includes(w.id)?' utility-study '+w.u:'';
  const href=Q.L+n.u+'.html';
- return '<div class="pg0"><div class="top"><a href="/#own">Back</a><span class="now2" aria-hidden="true"><span>'+w.name+'</span></span><a href="'+href+'">Next</a></div>'+
+ return '<div class="pg0">'+top('<a href="/#own">Back</a>',w.name,'<a href="'+href+'">Next</a>')+
  '<article class="cs'+utility+'">'+AppStudy.page(w.id)+'</article></div><div class="edge" aria-hidden="true"></div>'+
  '<a class="nxt app-next" data-next="'+n.id+'" href="'+href+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.kind+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+Data.now(n.art,'','loading="lazy"')+'</span></span></a>'+
  '<div class="melt" aria-hidden="true"><i></i><i></i></div>';
 }
-function layout(w,n){if(Data.apps.includes(w))return appLayout(w,n);const d=D[w.id];return'<div class="pg0"><div class="top"><button data-x>Back</button><span class="now2" aria-hidden="true"><span>'+w.name+'</span></span><button data-n="'+n.id+'">Next</button></div><article class="cs"><header class="hd"><div><h1>'+w.title+'</h1><p class="dek">'+w.dek+'</p></div><dl class="fx">'+[...d.f,['Platform',w.plat]].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></header><div class="pl lead">'+film(w.id)+'</div>'+d.b()+'</article></div><div class="edge" aria-hidden="true"></div><button class="nxt" data-n="'+n.id+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.plat+', '+n.year+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+film(n.id)+'</span></span></button><div class="melt" aria-hidden="true"><i></i><i></i></div>'}
+function layout(w,n){if(Data.apps.includes(w))return appLayout(w,n);const d=D[w.id];return'<div class="pg0">'+top('<button data-x>Back</button>',w.name,'<button data-n="'+n.id+'">Next</button>')+'<article class="cs"><header class="hd"><div><h1>'+w.title+'</h1><p class="dek">'+w.dek+'</p></div><dl class="fx">'+[...d.f,['Platform',w.plat]].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl></header><div class="pl lead">'+film(w.id)+'</div>'+d.b()+'</article></div><div class="edge" aria-hidden="true"></div><button class="nxt" data-n="'+n.id+'"><span class="nx0"><span>Next case study</span><span class="nx1">'+n.title.replace(/ (\S+)$/,' <span class="nw">$1'+GO+'</span>')+'</span><span>'+n.name+'<br>'+n.plat+', '+n.year+'</span></span><span class="t" data-id="'+n.id+'"><span class="o">'+film(n.id)+'</span></span></button><div class="melt" aria-hidden="true"><i></i><i></i></div>'}
 
 /* ---------- behaviour ---------- */
 let off=[],lights=[];
@@ -146,7 +151,18 @@ document.addEventListener('q-paint',e=>{clean();const id=e.detail,st=$('.st');if
 
  /* the top line says where you are; the bottom edge melts until the end */
  const nx=$('.nxt',st),sheet=$('.pg0',st),lift=Q.sheetLift(sheet,nx),lb=$('.now2',st),hs=$$('.sc h2',st),nm=lb.textContent,ml=$('.st>.melt'),aw=$('.away',st),si=$('.site',st),hz=$('.hz',st),wk=$('.wk0',st),rm=$('.rm',st),tn=$$('.turn',st);let cur=nm;
- const set=t=>{if(t===cur)return;cur=t;const o=lb.lastElementChild,n=document.createElement('span');n.textContent=t;n.className='pre';lb.append(n);o.className='out';requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove('pre')));$$('.out',lb).slice(0,-1).forEach(x=>x.remove());setTimeout(()=>o.remove(),380)};
+ const set=t=>{if(t===cur)return;cur=t;const o=lb.lastElementChild,n=document.createElement('span');n.textContent=t;n.className='pre';lb.append(n);o.className='out';requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove('pre')));$$('.out',lb).slice(0,-1).forEach(x=>x.remove());setTimeout(()=>o.remove(),380);mark(t)};
+ /* the list behind the title */
+ const toc=$('.toc',st),pt=$('.pt',toc),ul=$('ul',toc),rows=[nm,...hs.map(h=>h.textContent)];let wide=[],tall=0,row=0;
+ ul.innerHTML=rows.map(t=>'<li><button tabindex="-1"></button></li>').join('');const bs=$$('button',ul);bs.forEach((b,i)=>b.textContent=rows[i]);
+ const mark=t=>{const i=Math.max(0,rows.indexOf(t));bs[row].classList.remove('on');bs[row=i].classList.add('on');if(wide[i])toc.style.setProperty('--w',wide[i]+'px')};
+ const size=()=>{const r=document.createRange();wide=bs.map(b=>{r.selectNodeContents(b);return Math.ceil(r.getBoundingClientRect().width)+54});const L=Math.min(Math.max(...wide)-6,innerWidth-24,380);toc.style.setProperty('--l',L+'px');toc.style.setProperty('--h',Math.min(38+ul.scrollHeight,innerHeight-40)+'px');mark(cur)};
+ const tog=o=>{toc.classList.toggle('op',o);pt.setAttribute('aria-expanded',o);bs.forEach(b=>b.tabIndex=o?0:-1)};
+ if(hs.length>1){tog(false);pt.onclick=()=>tog(!toc.classList.contains('op'));
+  bs.forEach((b,i)=>b.onclick=()=>{tog(false);if(!headings)measure();st.scrollTo({top:i?headings[i-1][0]-86:0,behavior:calm?'auto':'smooth'});pt.focus({preventScroll:true})});
+  on(st,'pointerdown',e=>{if(!e.target.closest('.toc'))tog(false)});on(st,'keydown',e=>{if(e.key==='Escape'&&toc.classList.contains('op')){e.stopPropagation();tog(false);pt.focus({preventScroll:true})}})}
+ else pt.disabled=true;
+ document.fonts.ready.then(()=>toc.isConnected&&size());on(window,'resize',size);const ring=$$('circle',toc)[1];let turn=-1;
  /* the landing page scrolls as you do */
  const W3=si&&$('.wn3',si),P3=si&&$('.wn3 img',si),N3=si&&$('.pgn',si.closest('figure')),S3=[[0,'How it works'],[3150,'A look at the event'],[5100,'The prize'],[6250,'For players'],[7500,'For parents'],[8890,'Academies and schools']];
  const site=()=>{if(calm)return;const n=si.parentNode,r=n.parentNode.getBoundingClientRect(),p=cl((parseFloat(getComputedStyle(n).top)-r.top)/Math.max(1,r.height-n.offsetHeight)),q=cl((p-.05)/.9),y=q*(P3.offsetHeight-W3.clientHeight);P3.style.transform='translate3d(0,'+-y+'px,0)';
@@ -163,7 +179,8 @@ document.addEventListener('q-paint',e=>{clean();const id=e.detail,st=$('.st');if
  const near=el=>{const r=el.getBoundingClientRect();return r.bottom>=-160&&r.top<H+160};
  const sc=()=>{tk=0;if(!headings)measure();
   const y=st.scrollTop,nt=bottom-y;let t=nm;
-  for(const [pos,title] of headings)if(pos<y+54)t=title;
+  for(const [pos,title] of headings)if(pos<y+100)t=title;
+  {const k=Math.round(377*(1-cl(y/Math.max(1,bottom-H))))/10;if(k!==turn){turn=k;ring.style.strokeDashoffset=k}}
   // Keep the preview in normal flow while distant so its film stays idle.
   const light=lift(H-nt,Math.min(H,height*1.8));
   nx.classList.toggle('pinned',nt<H+40);

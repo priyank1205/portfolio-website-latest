@@ -12,15 +12,16 @@ Plain HTML, CSS and JavaScript with no dependencies.
    - `src/apps/`: individual demos and styles for My own things. The `apps` list in `src/js/data.js` sets their grid and Next order. PortWatch and WizBar share the utility files.
    - `src/js/about.js`: the rabbit hole and the four small games
    - `src/body.html`: the home page text
+   - `src/pages.mjs`: the resume and the How this site is made page
    - `src/css/tokens.css`: every colour, size, shadow and movement
    - `src/css/`: the rest of the styles
-2. Run `node src/build.mjs`. It writes `index.html`, the case study pages in `projects/`, and the scripts in `assets/site/`.
+2. Run `node src/build.mjs`. It writes `index.html`, `resume.html`, `made.html`, the case study pages in `projects/`, the tab icons in `assets/icon/`, and the scripts in `assets/site/`.
 3. Run `node src/check-seo.mjs` to verify the sitemap, metadata and readable project content. The build generates `sitemap.xml` from the public projects.
 4. Commit both the source and the built files, then push to `master`.
 
-How the design works, and how to add a case study, is in `src/DESIGN.md`. Open `src/styles.html` to see the tokens.
+How the design works, and how to add a case study, is in `src/DESIGN.md`. Open `/made.html` to see the tokens.
 
-Pictures live in `assets/site/img/` as WebP. The build reads their sizes, so nothing jumps while a page loads.
+Pictures live in `assets/site/img/` as WebP. The build reads their sizes, so nothing jumps while a page loads. After adding pictures, run `python3 src/tools/tiny.py` (needs Pillow) to make their blurred previews in `src/tiny.json`.
 
 ## Look at it locally
 

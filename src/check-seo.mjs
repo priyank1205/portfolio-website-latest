@@ -4,7 +4,7 @@ import {readFileSync,existsSync} from 'node:fs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const origin='https://priyank.design';
 const home=read('index.html');
-const links=new Set(['/',...Array.from(home.matchAll(/href="(\/projects\/[^"]+\.html)"/g),m=>m[1])]);
+const links=new Set(['/',...Array.from(home.matchAll(/href="(\/(?:projects\/[^"]+|resume|made)\.html)"/g),m=>m[1])]);
 const urls=Array.from(read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 assert.equal(urls.length,links.size);
 assert.deepEqual(new Set(urls),new Set([...links].map(path=>origin+path)));

@@ -33,7 +33,7 @@ const ready=()=>{init();if(dead||!gl)return false;if(pf.ok)return true;if(par&&!
 function common(o,s,w,h,t){gl.useProgram(o.p);gl.uniform2f(o.u('R'),w,h);gl.uniform1f(o.u('T'),t);const p=new Float32Array(32),q=new Float32Array(24),now=performance.now();(s.notes||[]).slice(-8).forEach((x,i)=>{p.set([x.x*w/h,x.y,(now-x.t)/1000,x.v],i*4);q.set(x.c,i*3)});gl.uniform4fv(o.u('P'),p);gl.uniform3fv(o.u('Q'),q)}
 /* spec: {fields:[{pal,x,y,w,h,a,seed,sg,full}],mx,my,push,notes}; all positions 0 to 1 of the canvas */
 function draw(c,s,t){const w=c.width,h=c.height;if(!w||!h)return;if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
- {common(pf,s,w,h,t);const C=new Float32Array(54),B=new Float32Array(12),E=new Float32Array(12);s.fields.slice(0,3).forEach((f,i)=>{C.set(L[f.pal],i*18);B.set([f.x,f.y,f.w,f.h],i*4);E.set([f.a==null?1:f.a,f.seed||0,f.sg||1,f.full?1:0],i*4)});gl.uniform3fv(pf.u('C'),C);gl.uniform4fv(pf.u('B'),B);gl.uniform4fv(pf.u('E'),E);gl.uniform2f(pf.u('M'),s.mx==null?.5:s.mx,s.my==null?.5:s.my);gl.uniform1f(pf.u('G'),s.push||0)}
+ {common(pf,s,w,h,t);const C=new Float32Array(54),B=new Float32Array(12),E=new Float32Array(12);s.fields.slice(0,3).forEach((f,i)=>{C.set(f.cols||L[f.pal],i*18);B.set([f.x,f.y,f.w,f.h],i*4);E.set([f.a==null?1:f.a,f.seed||0,f.sg||1,f.full?1:0],i*4)});gl.uniform3fv(pf.u('C'),C);gl.uniform4fv(pf.u('B'),B);gl.uniform4fv(pf.u('E'),E);gl.uniform2f(pf.u('M'),s.mx==null?.5:s.mx,s.my==null?.5:s.my);gl.uniform1f(pf.u('G'),s.push||0)}
  gl.drawArrays(gl.TRIANGLES,0,3);const x=c._x||(c._x=c.getContext('2d'));x.clearRect(0,0,w,h);x.drawImage(cv,0,cv.height-h,w,h,0,0,w,h);if(!c._lit){c._lit=1;c.classList.add('lit')}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=new Set();let run=0,last=0;
 const io=new IntersectionObserver(es=>es.forEach(e=>{e.target._see=e.isIntersecting;if(e.isIntersecting){e.target._dirty=1;kick()}}),{rootMargin:'200px'});
@@ -74,4 +74,23 @@ function loop(now){
 }
 const kick=()=>{if(!run)run=requestAnimationFrame(loop)};
 document.addEventListener('q-shut',()=>requestAnimationFrame(kick));
-return{PAL,lin,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);sizes.observe(c);io.observe(c);return c},drop(c){all.delete(c);sizes.unobserve(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();
+// Grain. The light is drawn small and stretched, so a fine noise sits on top of it at full sharpness. Made here once, never downloaded.
+let speck=0;
+const grain=c=>{
+ if(!speck){speck=1;const n=document.createElement('canvas'),s=n.width=n.height=160,x=n.getContext('2d'),g=x.createImageData(s,s);
+  for(let i=0;i<g.data.length;i+=4){const v=Math.random()+Math.random()-1;g.data[i]=g.data[i+1]=g.data[i+2]=v>0?255:0;g.data[i+3]=Math.abs(v)*17}
+  x.putImageData(g,0,0);n.toBlob(b=>b&&document.documentElement.style.setProperty('--grain','url('+URL.createObjectURL(b)+')'))}
+ const g=document.createElement('i');g.className='gn';g.setAttribute('aria-hidden','true');c.after(g);
+};
+/* The sky over Bengaluru, hour by hour: the ground, the light's six colours, and how many stars are out.
+   ink is the text colour that reads best on it. */
+const SKY=[[0,'#0c0f1f',['#0c0f1f','#2c3277','#4a3f94','#141b40','#5f57ad','#22346a'],1],[4.8,'#17173a',['#17173a','#4b3f8f','#8a5a9a','#23265c','#c07a94','#3f4590'],.7],[5.4,'#2b2350',['#2b2350','#a05a9a','#ff9f8e','#3b358a','#ffb48a','#6a4db0'],.35],[5.65,'#f1e2e7',['#f1e6e8','#ff9f8e','#f49ac0','#a99be8','#ffd3b0','#ffc4c8'],0],[8,'#eff3f5',['#eff3f5','#9fd2f4','#ffe3ad','#c4e2f7','#fff0cc','#b6dbf6'],0],[13,'#f0f4f6',['#f0f4f6','#73bdf2','#bde2f8','#58a7ea','#fff1c6','#d4ecf9'],0],[15.3,'#f1f4f4',['#f1f4f4','#8fc6ee','#ffe9b4','#79b4e6','#fff0c4','#d9eaf2'],0],[16,'#f5f0e7',['#f5f0e7','#ffc96a','#ffe2a2','#f8a659','#cde0f1','#ffd592'],0],[18,'#f5e6da',['#f5e6da','#ff8440','#ff6568','#a06fdc','#ffbf72','#ffaa98'],0],[18.7,'#e9d3d6',['#e9d3d6','#f0607a','#ff8a5c','#7a55c4','#ffb487','#c98ad0'],0],[18.95,'#54437a',['#54437a','#cf5a90','#ff8d6c','#5f48b8','#ffb48a','#9364c8'],.12],[19.4,'#2a2146',['#2a2146','#a8489a','#ff7f6a','#41349a','#ffa884','#6a4db0'],.35],[20.6,'#10122a',['#10122a','#4a3f94','#74509f','#1a2150','#8d6bb8','#2a3d7c'],1],[24,'#0c0f1f',['#0c0f1f','#2c3277','#4a3f94','#141b40','#5f57ad','#22346a'],1]];
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function sky(h){
+ h=((h%24)+24)%24;const i=SKY.findIndex(x=>x[0]>h)-1,A=SKY[i],B=SKY[i+1],k=(h-A[0])/(B[0]-A[0]),z=(a,b)=>a+(b-a)*k;
+ const g=hex(A[1]).map((x,j)=>Math.round(z(x,hex(B[1])[j]))),p=A[2].flatMap(lin),q=B[2].flatMap(lin);
+ const [r1,g1,b1]=g.map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4),l=.2126*r1+.7152*g1+.0722*b1,a=1.05/(l+.05),b=(l+.05)/.0585;
+ return{ground:'rgb('+g+')',cols:new Float32Array(p.map((x,j)=>z(x,q[j]))),stars:z(A[3],B[3]),ink:a>b?'#fff':'#171717',quiet:Math.max(a,b)<9?'90%':'66%'};
+}
+const stars=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.width=c.clientWidth*d,h=c.height=c.clientHeight*d,x=c.getContext('2d');let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle='#fff';for(let i=0;i<150;i++){x.globalAlpha=.15+r()*.75;x.beginPath();x.arc(r()*w,r()*h,(.35+r()*r())*d,0,7);x.fill()}};
+return{PAL,lin,L,sky,stars,grain,calm,kick,add(c,spec,k=.4){c._spec=spec;c._st=c.closest('.st');c._k=k;c._o=all.size*7;all.add(c);sizes.observe(c);io.observe(c);return c},drop(c){all.delete(c);sizes.unobserve(c);io.unobserve(c)},touch(){all.forEach(c=>c._dirty=1);kick()}}})();

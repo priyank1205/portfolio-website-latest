@@ -20,7 +20,13 @@ const notes=()=>{const a=[];return{a,add(el,x,y,v,c){const r=el.getBoundingClien
 const melt=()=>{const m=document.createElement('div');m.className='melt';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i><i></i>';$('#page').append(m)};
 /* light behind a product: a soft pool that drifts, and never reacts to the pointer */
 const SD={tank:[18,-1],body:[22,1],etymo:[26,-1],yt:[2,-1],atlas:[5,1],chords:[8,-1],piano:[9,1],port:[12,-1],wiz:[14,1],kp:[1,1],sedp:[4,-1],mp:[7,1],gm:[11,-1],ag:[15,1]};
-function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,x=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1];
- Light.add(c,()=>({fields:[{pal:id,x,y,w,h,a:rest,seed,sg}],mx:.5,my:.5,push:0}),k);return c}
+function glow(el,id,{rest=.8,w=.44,h=.5,k=.5,x=.5,y=.5}={}){const c=document.createElement('canvas');c.className='gl';c.setAttribute('aria-hidden','true');el.prepend(c);Light.grain(c);const[seed,sg]=SD[id]||[id.length*3+id.charCodeAt(0)%7,id.charCodeAt(1)%2?1:-1],cols=id==='kp'&&room(el);
+ Light.add(c,()=>({fields:[{pal:id,cols:cols&&cols(),x,y,w,h,a:rest,seed,sg}],mx:.5,my:.5,push:0}),k);return c}
+/* Khiladipro's light is the screen's light: warm grey while it waits, green once the player is found,
+   one more colour turning orange with every rep, then confetti */
+const ROOM={next:['#f3ece7','#c98a6a','#e2b698','#a8674c','#f2dccb','#ecd2bf'],found:['#e8f5ec','#38cf7c','#93e6b4','#1f8f62','#d9f5cb','#bfe9d6'],up:Light.PAL.kp,done:['#fcf1df','#ffb22e','#ff6240','#2fb277','#ffe08a','#f58372']},ORD=[2,5,1,4,3,0];
+const MOOD=Array.from({length:15},(_,i)=>(!i?ROOM.next:i>13?ROOM.done:ROOM.found.map((c,k)=>ORD.indexOf(k)<(i<2?0:(i-1)>>1)?ROOM.up[k]:c)).flatMap(Light.lin));
+function room(el){const f=$('[data-film=kp]',el);if(!f)return null;let now=null,l=0;
+ return()=>{const to=MOOD[f._i||0],t=performance.now(),d=Math.min(.1,(t-l)/1000);l=t;if(!now||calm)return now=new Float32Array(to);const k=1-Math.exp(-d*3.4);for(let i=0;i<18;i++)now[i]+=(to[i]-now[i])*k;return now}}
 let lead;document.addEventListener('q-paint',e=>{if(lead)Light.drop(lead);const p=$('.pl.lead');lead=glow(p,e.detail,{rest:.95,w:.52,h:.6})});document.addEventListener('q-shut',()=>{if(lead)Light.drop(lead);lead=null});
 return{glow,uke,SEQ,OPEN,notes,hue,melt}})();
