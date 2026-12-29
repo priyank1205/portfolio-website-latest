@@ -3,10 +3,10 @@
 /* a fine noise over the light, so soft colour never looks smeared */
 .gn{position:absolute;inset:0;background:var(--grain) 0 0/80px;pointer-events:none;border-radius:inherit}@media (max-resolution:1.4dppx){.gn{background-size:160px;opacity:.6}}
 /* the top edge melts the same way */
-.st .top::before,.st .top::after,.bar::before,.bar::after{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none}
-.st .top::before,.bar::before{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
-.st .top::after,.bar::after{background:linear-gradient(rgba(255,255,255,.92) 22%,rgba(255,255,255,.72) 56%,rgba(255,255,255,0))}
-@media (max-width:760px){.st .top::before,.bar::before{display:none}.st .top::after,.bar::after{background:linear-gradient(#fff 58%,rgba(255,255,255,0))}}
+.st .top::before,.st .top::after,#sheet .bar::before,#sheet .bar::after{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none}
+.st .top::before,#sheet .bar::before{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+.st .top::after,#sheet .bar::after{background:linear-gradient(rgba(255,255,255,.92) 22%,rgba(255,255,255,.72) 56%,rgba(255,255,255,0))}
+@media (max-width:760px){.st .top::before,#sheet .bar::before{display:none}.st .top::after,#sheet .bar::after{background:linear-gradient(#fff 58%,rgba(255,255,255,0))}}
 /* bottom edge melts */
 .melt{position:fixed;inset:auto 0 0;height:var(--mh,104px);z-index:20;pointer-events:none;transition:opacity .4s}.melt.off{opacity:0}.melt i{position:absolute;inset:0}.melt i:first-child{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask:linear-gradient(transparent 8%,#000 94%);mask:linear-gradient(transparent 8%,#000 94%)}.melt i:last-child{background:linear-gradient(transparent,var(--mc,rgba(255,255,255,.72)))}
 .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.t>.gl,.under .gl{opacity:0;transition:opacity .7s ease}.t>.gl.lit,.under .gl.lit,.st .t>.gl{opacity:1}.pl.lead>.gl{border-radius:inherit}.pl.lead>.film{z-index:1}

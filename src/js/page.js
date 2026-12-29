@@ -1,11 +1,10 @@
 /* The home page. Everything below the first screen, and every case study, waits its turn. */
 (()=>{const{$,$$,W,fine,calm}=Q,root=document.documentElement,rs=root.dataset;
-const load=(u,off)=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';if(off)n.media='not all';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n);if(off)off[u]=n});
-// my own things: each one's script and styles, fetched once, the styles only switched on while it is open
-const kits=rs.apps?JSON.parse(rs.apps):{},got={},sheets={};
-const app=id=>got[id]||(got[id]=kits[id]?Promise.all([load(kits[id][0]),sheets[kits[id][1]]||load(kits[id][1],sheets)]).catch(e=>{delete got[id];throw e}):Promise.reject());
-const wear=id=>{for(const u in sheets){const m=kits[id]?.[1]===u?'all':'not all';if(sheets[u].media!==m)sheets[u].media=m}};
-Q.opts({app,wear,tile:id=>$('#v [data-study='+id+'] .t,#bn [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
+const load=u=>new Promise((ok,no)=>{const css=u.includes('.css'),n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';n.href=u}else n.src=u;n.onload=()=>ok();n.onerror=no;document.head.append(n)});
+// my own things: each one's script and styles, fetched once. The build limits the styles to that page, so they can all stay on
+const kits=rs.apps?JSON.parse(rs.apps):{},got={},once={};
+const app=id=>got[id]||(got[id]=kits[id]?Promise.all(kits[id].map(u=>once[u]||(once[u]=load(u).catch(e=>{delete once[u];throw e})))).catch(e=>{delete got[id];throw e}):Promise.reject());
+Q.opts({app,tile:id=>$('#v [data-study='+id+'] .t,#bn [data-study='+id+'] .t'),kit:()=>Promise.all([!rs.open&&load(rs.css),load(rs.more),rs.app&&load(rs.app)])});
 Q.sheetLift=(sheet,content)=>{
  const cl=x=>Math.max(0,Math.min(1,x));let last=-1;
  return (gap,height)=>{
@@ -33,7 +32,15 @@ const ck=()=>{const t=Q.time(),i=$$('.ck i');i[0].style.transform='rotate('+(t.h
 Things($('#bn'));
 // a card about to be pressed gets everything it needs first, and one on screen has its files waiting
 if(!Q.thrifty)Q.page.then(()=>{const near=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;near.unobserve(e.target);for(const u of [rs.css,rs.more,...kits[e.target.dataset.study]||[]])if(u&&!warm.has(u)){warm.add(u);fetch(u,{priority:'low'}).catch(()=>{})}})),warm=new Set();$$('[data-study]',$('#page')).forEach(a=>near.observe(a))});
-$$('[data-study]',$('#page')).forEach(a=>['pointerenter','pointerdown','focus'].forEach(e=>a.addEventListener(e,()=>Q.need(a.dataset.study).then(()=>{if(!Q.open&&(e!=='pointerenter'||fine))wear(a.dataset.study)}).catch(()=>{}),{passive:true})));
+{let tm;const cards=$$('[data-study]',$('#page')),soon=(a,ms)=>{clearTimeout(tm);tm=setTimeout(()=>Q.need(a.dataset.study).then(()=>Q.stage(a.dataset.study)).catch(()=>{}),ms)},stop=()=>clearTimeout(tm);
+cards.forEach(a=>{
+ ['pointerenter','pointerdown','focus'].forEach(e=>a.addEventListener(e,()=>Q.need(a.dataset.study).catch(()=>{}),{passive:true}));
+ // resting on a card, or a finger that has landed and isn't scrolling, lays its page out ahead of the click
+ a.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&soon(a,70));a.addEventListener('pointerleave',stop);a.addEventListener('focus',()=>soon(a,120));
+ a.addEventListener('pointerdown',e=>e.pointerType!=='mouse'&&soon(a,40));a.addEventListener('pointercancel',stop);
+});
+// on a phone, the card in the middle when scrolling stops is the one likely to be tapped
+if(!fine&&!Q.thrifty){let rest;const mid=()=>{const y=innerHeight/2,a=cards.find(a=>{const r=a.getBoundingClientRect();return r.top<y&&r.bottom>y});if(a&&!Q.open)idle(()=>soon(a,0))};const later=()=>{clearTimeout(rest);rest=setTimeout(mid,350)};addEventListener('scroll',later,{passive:true});Q.page.then(later);document.addEventListener('q-shut',later)}}
 S.glow($('.me'),'me',{rest:.86,w:.46,h:.5});
 /* behind the sheet: the sky over Bengaluru at this minute */
 let sky=null,ground='';{const fo=$('#under'),st=$('.str',fo);let was=-1,rw=0;

@@ -38,6 +38,20 @@ const m={exports:{}};new Function('module',data)(m);const D=m.exports;
 // comments and indents go, nothing else changes
 const lean=s=>s.replace(/^\/\*[\s\S]*?\*\/\n/gm,'').replace(/^\s*\/\/ .*\n/gm,'').replace(/^ +/gm,'').replace(/\n{2,}/g,'\n').trim();
 const css=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\n+/g,'').trim();
+/* An own thing's styles only ever apply inside its own page, so any number of them can be loaded at once.
+   :where() adds no weight, so which rule wins never changes. */
+const only=(s,ids)=>{
+ const at=':where('+ids.map(i=>'[data-in='+i+'],[data-in='+i+'] *').join(',')+')';
+ const list=q=>{const o=[];let d=0,l='';for(const c of q){if('([ '.includes(c)&&c!==' ')d++;else if(')]'.includes(c))d--;if(c===','&&!d){o.push(l);l=''}else l+=c}return[...o,l]};
+ const mark=q=>list(q).map(x=>{x=x.trim();const m=/^(.*?)(::[\w-]+(?:\(.*\))?|:(?:before|after))$/.exec(x);return m?m[1]+at+m[2]:x+at}).join(',');
+ const walk=s=>{let o='',i=0;while(i<s.length){
+  const b=s.indexOf('{',i);if(b<0)return o+s.slice(i);
+  let d=1,j=b+1;for(;d&&j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}')d--}
+  const h=s.slice(i,b).trim(),inner=s.slice(b+1,j-1);
+  o+=/^@(media|container|supports)/.test(h)?h+'{'+walk(inner)+'}':h[0]==='@'?h+'{'+inner+'}':mark(h)+'{'+inner+'}';i=j}
+  return o};
+ return walk(s);
+};
 const put=(name,s)=>{s=stamp(s);fs.writeFileSync(A+'/'+name,s);return version(name,s)};
 // Each of my own things brings its own script and styles. The home page fetches them when a card is about to open.
 const APP={};for(const w of D.apps){const key=['port','wiz'].includes(w.id)?'utility':w.id;if(!APP[key]){
@@ -50,7 +64,7 @@ const APP={};for(const w of D.apps){const key=['port','wiz'].includes(w.id)?'uti
  }
  script=script.replace(/^const AppStudy=/m,()=>'(window.AppStudies||={}).'+key+'=');
  if(key==='utility')script+='\nAppStudies.port=AppStudies.wiz=AppStudies.utility;\n';
- const style=css(rd('apps/'+key+'.css'));
+ const style=only(css(rd('apps/'+key+'.css')),key==='utility'?['port','wiz']:[key]);
  APP[key]={js:put(key+'.js',script),css:put(key+'.css',style),style,panel}}
  APP[w.id]=APP[key]}
 const V={'site.js':put('site.js',[data,...['q','light','s','things','page'].map(f=>rd('js/'+f+'.js'))].map(lean).join('\n')),'more.js':put('more.js',['study','about'].map(f=>lean(rd('js/'+f+'.js').replace('/*TINY*/{}',()=>JSON.stringify(tiny.study)))).join('\n')),'study.css':put('study.css',css(rd('css/study.css'))),'synth.js':put('synth.js',lean(rd('js/synth.js'))),
@@ -72,7 +86,7 @@ for(const w of [...D.W,...D.apps]){
  const key=D.apps.includes(w)?(['port','wiz'].includes(w.id)?'utility':w.id):null;
  const app=key&&APP[key].js,panel=key&&APP[key].panel;
  const panelLink=panel?'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="'+panel+'">':'';
- const extra=app?' data-app="'+app+'"':'';
+ const extra=app?' data-app="'+app+'" data-in="'+w.id+'"':'';
  // Match each responsive preload to the source that the browser will display.
  const responsive={piano:['lp-nocturne'],body:['body-cutlayers','body-cutbones'],yt:['yt-moon']}[key]||[];
  const variants=responsive.map(n=>['compact-'+n,(key==='body'?'fit-':'')+n]);

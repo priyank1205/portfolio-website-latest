@@ -41,6 +41,11 @@ async function copy(say='Email copied'){let ok=true;try{await navigator.clipboar
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mail]');if(m){e.preventDefault();copy()}});
 let typed='';document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName||''))return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==='hire'){typed='';[392,261.63,329.63,440].forEach((f,i)=>snd.uke(f,{at:i*.045,g:.4}));copy('Good call. Email copied');return}if(e.key.toLowerCase()==='c'&&!e.repeat&&!document.body.dataset.keys)copy()});
 
+/* Focus is always handed back for keyboards and screen readers, but the ring is only for people using the keyboard.
+   Safari draws it after a tap too, so it is held off until the next key. Esc alone doesn't count: it often follows a click. */
+let keys=false;addEventListener('keydown',e=>{if(e.key!=='Escape')keys=true},true);addEventListener('pointerdown',()=>keys=false,true);
+const refocusOn=el=>{if(!el?.focus||el===document.body)return;el.classList.toggle('hush',!keys);el.focus({preventScroll:true});if(!keys){const f=()=>{el.classList.remove('hush');el.removeEventListener('blur',f);removeEventListener('keydown',k,true)},k=e=>e.key!=='Escape'&&f();el.addEventListener('blur',f);addEventListener('keydown',k,true)}};
+
 /* ---------- films ---------- */
 // Decode the actual element, so <picture> picks the right file and each URL is fetched once.
 const thrifty=!!navigator.connection?.saveData;
@@ -179,7 +184,6 @@ function updateHead(w){
 }
 const path=id=>L+[...W,...Data.apps].find(w=>w.id===id).u+'.html';
 const seen=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40&&r.width?e:null};
-function swap(fn,a,b,name='shot'){if(!document.startViewTransition||calm){fn();return}if(a)a.style.viewTransitionName=name;let n;const t=document.startViewTransition(()=>{if(a)a.style.viewTransitionName='';fn();n=b&&b();if(n)n.style.viewTransitionName=name});t.ready.catch(()=>{});t.finished.finally(()=>{if(n)n.style.viewTransitionName=''})}
 const links=(r=document)=>$$('[data-link]',r).forEach(a=>{a.href=LINKS[a.dataset.link];if(!/mail|resume/.test(a.dataset.link)){a.target='_blank';a.rel='noopener'}});
 // always start at the top, and let the last flick of a trackpad run out instead of carrying into the new page
 let lastWheel=-Infinity;addEventListener('wheel',()=>lastWheel=performance.now(),{passive:true});
@@ -211,37 +215,59 @@ function renderStudy(w,n){
 }
 const pair=id=>{const list=Data.apps.some(a=>a.id===id)?Data.apps:W,i=list.findIndex(w=>w.id===id);return[list[i],list[(i+1)%list.length]]};
 const wire=id=>{nio=prepare(st);films(st);reveal(st);document.dispatchEvent(new CustomEvent('q-paint',{detail:id}))};
-function paint(id){later=null;releaseStudy();opts.wear?.(id);const[w,n]=pair(id);open=id;renderStudy(w,n);st.setAttribute('aria-label',w.title);$('#reading-copy')?.remove();updateHead(w);wire(id)}
+function paint(id){later=ahead=null;st.classList.remove('await');st.inert=false;releaseStudy();st.dataset.in=id;const[w,n]=pair(id);open=id;renderStudy(w,n);st.setAttribute('aria-label',w.title);$('#reading-copy')?.remove();updateHead(w);wire(id)}
 /* When a card opens, only the first screen is built on the click. The rest waits here until the card has landed,
    or until someone scrolls, so nothing heavy happens while things are moving. */
 let later=null;const finish=()=>{const f=later;later=null;f?.()};
-function begin(id,again){
- opts.wear?.(id);
+function build(id,again){
  const[w,n]=pair(id),t=document.createElement('template');t.innerHTML=opts.layout(w,n);
  const v=t.content,cs=$('.cs',v),k=[...cs.children],i=k.findIndex(e=>e.matches('.lead')||$('.lead',e)),tail=k.slice(i+3),nx=$('.nxt',v);
  tail.forEach(e=>e.remove());nx.remove();$$('[data-r]',v).forEach(e=>e.removeAttribute('data-r'));
- open=id;st.setAttribute('aria-label',w.title);updateHead(w);
- if(!again){releaseStudy();st.innerHTML='';st.append(v);settle()}
- later=()=>{
+ if(!again){releaseStudy();st.innerHTML='';st.dataset.in=id;st.append(v)}
+ return()=>{
   const now=$('.cs',st);
-  if(again){[...now.children].slice(i+3).forEach(e=>e.remove());$('.st>.nxt')?.remove();const l=$('.lead',now);if(!$('.film',l)){[...l.children].forEach(e=>e.matches('.sf,.art')||e.remove());$('.sf',l)?.after(...$('.lead',cs).children)}}
+  if(again){[...now.children].slice(i+3).forEach(e=>e.remove());$('.nxt',st)?.remove();const l=$('.lead',now);if(!$('.film',l)){[...l.children].forEach(e=>e.matches('.sf,.art')||e.remove());$('.sf',l)?.after(...$('.lead',cs).children)}}
   now.append(...tail);$('.melt',st).before(nx);wire(id);
  };
 }
+/* Laying a page out for the first time is the slow part. So it happens before the click, out of sight:
+   when the pointer rests on a card, a finger lands on one, or scrolling stops with one in the middle of a phone. */
+let ahead=null;
+function stage(id){
+ if(open||fl||calm||ahead?.id===id||!opts.layout||mine(id)&&!ready.has(id)||document.documentElement.dataset.app||$('#reading-copy'))return;
+ if(!st)mount();
+ ahead={id,rest:build(id)};st.classList.add('await');st.inert=true;st.offsetWidth;
+ $$('.lead img',st).forEach(i=>i.decode?.().catch(()=>{}));
+}
+function begin(id,again){
+ const got=!again&&ahead?.id===id&&ahead;ahead=null;
+ st.classList.remove('await');st.inert=false;
+ const go=got?got.rest:build(id,again);
+ open=id;st.setAttribute('aria-label',pair(id)[0].title);updateHead(pair(id)[0]);
+ if(!again)settle();later=go;
+}
 // my own things bring their own script. If it can't be fetched, the link still works the ordinary way
 const at=async(id,f)=>{if(mine(id)&&!document.documentElement.dataset.app&&!ready.has(id)){try{await need(id)}catch{location.href=path(id);return}if(!open)return}f()};
-// Next, and the arrow keys: the phone on the Next card becomes the phone at the top
+/* Next. From the card at the end of a study, everything in it travels: the title becomes the headline, the product takes
+   its place at the top and the ground closes in behind it, while the finished study slides away like a sheet of paper.
+   From the top line or the arrow keys there is nothing to carry, and people press them quickly, so the page just changes. */
 const turn=(id,f)=>at(id,()=>next(id,f));
-function next(id,f){
- const i=f?._i||0;fl?.end();snd.hush();snd.ui('open');
- swap(()=>{paint(id);const n=$('.lead .film',st);if(f&&n)pose(n,i);history.replaceState({...history.state,q:id},'',path(id))},f||null,f?()=>$('.lead .film',st):null,'phone');
+function next(id,nx){
+ fl?.end();snd.hush();snd.ui('open');free();
+ const old=st;releaseStudy();
+ mount(old);st.classList.add('open');old.classList.add('gone');old.inert=true;
+ begin(id);history.replaceState({...history.state,q:id},'',path(id));st.focus({preventScroll:true});
+ if(nx&&!calm&&seen($('.lead',st))){fly(id,nx,1,null,old);return}
+ const done=()=>{if(old.isConnected){old.remove();if(st.isConnected&&open===id)finish()}},E=['wheel','touchstart','keydown'];
+ old.animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=done;
+ E.forEach(e=>st.addEventListener(e,done,{passive:true,once:true}));
 }
 /* One card becomes the page. The case study is laid out at its real size, then shrunk until its opening picture
    lies exactly over the card, and cut to the card's edges. Opening lets it grow back; closing is the same thing in reverse.
    It is 0 in the card and 1 in the page. Changing your mind only changes where the spring is heading,
    so it carries on from the same spot at the same speed. */
 let fl=null;
-const mix=(a,b,k)=>a+(b-a)*k,cl=x=>Math.max(0,Math.min(1,x)),box=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}},between=(a,b,k)=>({x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),w:mix(a.w,b.w,k),h:mix(a.h,b.h,k)});
+const px=n=>n.toFixed(2)+'px',mix=(a,b,k)=>a+(b-a)*k,cl=x=>Math.max(0,Math.min(1,x)),box=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}},between=(a,b,k)=>({x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),w:mix(a.w,b.w,k),h:mix(a.h,b.h,k)});
 // a copy of a light that is already on screen, so nothing has to fade in
 const still=c=>{const n=document.createElement('canvas');n.className='gl lit';if(c?.width){n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0)}return n};
 // a spring that never overshoots: where it is and how fast, t seconds after leaving x at speed v
@@ -250,10 +276,26 @@ const glide=(x,v,to,w,t)=>{const a=x-to,b=v+w*a,e=Math.exp(-w*t);return[to+(a+b*
    so [x, y, width] say where in it the object is, from 0 to 1. A last 1 means y is its middle, not its top. */
 const TWIN={yt:['.pw',.473,.519,.402,1],atlas:['.at-s>.sh|.at-s>[data-i="5"]',.31,.183,.377],chords:['.ac'],piano:['.lp'],port:['img'],wiz:['img'],tank:['.tt-instrument'],body:['.lb-view'],etymo:['.ey-card']};
 const twin=(id,lead,tile)=>{
- const[s,x=0,y=0,w=1,mid]=TWIN[id]||['.film'],art=$('.film',tile)||$('.ob',tile),r=box(art);let b=null;if(lead)for(const q of s.split('|'))b=b||$(q,lead);
- return{art,a:{x:r.x+x*r.w,y:r.y+y*r.h,w:r.w*w},b,mid};
+ const[s,x=0,y=0,w=1,mid]=TWIN[id]||['.film'],art=$('.film',tile)||$('.ob',tile)||$('.o img',tile),r=box(art);let b=null;if(lead)for(const q of s.split('|'))b=b||$(q,lead);
+ return{art,a:{x:r.x+x*r.w,y:r.y+y*r.h,w:r.w*w},b,mid,part:w<1};
 };
-function fly(id,tile,to,held){
+function carry(old,nx,{A,L,full,wide,lead,sf,l0}){
+ const sheet=$('.pg0',old),edge=$('.edge',old),away=Math.max(0,sheet.getBoundingClientRect().bottom)+60,name=$('.nx1',nx),h1=$('h1',st),a=box(name),b=box(h1),ar=$('.ar',nx),o0=+getComputedStyle($('.gl',nx)||nx).opacity,text=e=>e.textContent.replace(/\s+/g,' ').trim(),say=text(name)===text(h1);
+ old.style.background='none';$$('.nxt>.gl,.nxt>.gn,.nxt>.t',old).forEach(e=>e.style.visibility='hidden');if(say)name.style.visibility='hidden';ar.style.visibility='visible';$('.melt',old).style.opacity=0;
+ // the light keeps to the product: its middle starts where Next had it and ends in the middle of the panel
+ const g=innerWidth<761?[.5,.78]:[.7,.66],G={w:L.w*1.72,h:L.h*(innerWidth<761?1.6:1.55)};G.x=L.x+L.w/2-g[0]*G.w;G.y=L.y+L.h/2-g[1]*G.h;
+ const rgb=q=>'rgb('+[[236,245],[235,245],[233,245]].map(c=>mix(c[0],c[1],cl(q)).toFixed(1)).join(',')+')',hd=$('.hd',st),under=e=>!e.contains(h1)&&box(e).x<b.x+b.w&&box(e).y>b.y+b.h-1,lift=(e,f)=>[e,(v,q)=>({translate:'0 '+px(10*(1-cl(q))),opacity:cl((q-f)/.45)})];
+ return[
+  ...[sheet,edge].map(e=>[e,(v,q)=>({transform:'translateY('+px(-away*q)+')'})]),
+  [lead,v=>({clipPath:'inset('+px(v.c.y-L.y)+' '+px(L.x+L.w-v.c.x-v.c.w)+' '+px(L.y+L.h-v.c.y-v.c.h)+' '+px(v.c.x-L.x)+' round '+px(v.rc)+')'})],
+  [sf,v=>({transform:'translate('+px(v.c.x-L.x)+','+px(v.c.y-L.y)+')',backgroundColor:rgb(v.q)})],
+  [l0,(v,q)=>{const k=between(A,G,q);return{transformOrigin:'0 0',transform:'translate('+px(k.x-v.c.x)+','+px(k.y-v.c.y)+') scale('+(k.w/wide).toFixed(5)+','+(k.h/full).toFixed(5)+')',opacity:mix(o0,.84,cl(q))}}],
+  ...[...$$('.nx0>*',nx)].filter(e=>e!==name||!say).map(e=>[e,(v,q)=>({opacity:cl(1-q*4)})]),
+  ...(say?[[ar,(v,q)=>({translate:px(6+q*90)+' 0',opacity:cl(1-q*5)})],...[...h1.parentElement.children,...[...hd.children].filter(under)].map(e=>[e,(v,q)=>({transform:'translate('+px((a.x-b.x)*(1-q))+','+px((a.y-b.y)*(1-q))+')',opacity:e===h1?1:cl((q-.5)/.4)})]),...[...hd.children].filter(e=>!e.contains(h1)&&!under(e)).map(e=>lift(e,.35))]:[lift(hd,.3)])
+ ];
+}
+// going on to the next study is the same move, except that the page stays put and the card is the whole Next area
+function fly(id,tile,to,held,old){
  st.style.transform=st.style.clipPath='none';
  const lead=seen($('.lead',st)),kin=twin(id,lead,tile),film=lead&&$('.film',lead),VW=innerWidth,VH=innerHeight,rad=e=>parseFloat(getComputedStyle(e).borderTopLeftRadius)||0;
  // both ends show the same moment of the film
@@ -265,46 +307,60 @@ function fly(id,tile,to,held){
  const A=box(tile),L=lead?box(lead):{x:0,y:0,w:VW,h:VH},r0=rad(tile),r1=lead?rad(lead):0,top=st.scrollTop,a=kin.a,F=kin.b?box(kin.b):{x:0,y:0,w:0};
  if(kin.b&&kin.mid)F.y+=F.h/2;
  if(!kin.b){F.w=Math.min(VW*a.w/A.w,VH*.8*a.w/(box(kin.art).h));F.x=(VW-F.w)/2;F.y=(VH-box(kin.art).h*F.w/a.w)/2}
- const s0=A.w/L.w,T0={x:A.x-L.x*s0,y:A.y-L.y*s0,s:s0},T1=held?{x:held.x,y:held.y,s:held.s}:{x:0,y:0,s:1},
+ const s0=old?1:A.w/L.w,T0=old?{x:0,y:0,s:1}:{x:A.x-L.x*s0,y:A.y-L.y*s0,s:s0},T1=held?{x:held.x,y:held.y,s:held.s}:{x:0,y:0,s:1},
   W1=held?{x:held.x,y:held.y,w:VW*held.s,h:VH*held.s}:{x:0,y:0,w:VW,h:VH},rw=held?held.r:0,
   L1={x:L.x*T1.s+T1.x,y:L.y*T1.s+T1.y,w:L.w*T1.s,h:L.h*T1.s},F1={x:F.x*T1.s+T1.x,y:F.y*T1.s+T1.y,w:F.w*T1.s};
  // the card's surface, its light and its picture, laid inside the page so everything travels as one
  const host=lead||st,full=Math.max(L.h,A.h/s0),sf=document.createElement('div'),art=document.createElement('div'),ar=box(kin.art);
- sf.className='sf';sf.setAttribute('aria-hidden','true');
- sf.style.cssText='height:'+full+'px;'+(lead?'':'z-index:30;width:'+VW+'px;top:'+top+'px');
+ const same=!!film;sf.className='sf';sf.setAttribute('aria-hidden','true');
+ const wide=old?Math.max(A.w,L.w):L.w;sf.style.cssText='height:'+full+'px;'+(old?'width:'+wide+'px':lead?'':'z-index:30;width:'+VW+'px;top:'+top+'px');
  const l0=still($('.gl',tile)),l1=lead&&!to?still($('.gl',lead)):null;sf.append(l0);if(l1)sf.append(l1);sf.insertAdjacentHTML('beforeend','<i class="gn"></i>');
- art.className='art th';art.setAttribute('aria-hidden','true');art.style.cssText='width:'+kin.art.offsetWidth+'px;height:'+kin.art.offsetHeight+'px;'+(lead?'':'z-index:31;top:'+top+'px');art.append(kin.art.cloneNode(true));
+ art.className='art th';art.setAttribute('aria-hidden','true');art.style.cssText='width:'+kin.art.offsetWidth+'px;height:'+kin.art.offsetHeight+'px;'+(lead?'':'z-index:31;top:'+top+'px');{const c=kin.art.cloneNode(true),ob=kin.art.matches('img')&&$('.ob',opts.tile?.(id));if(ob){const o=ob.cloneNode();o.append(c);c.removeAttribute('sizes');art.append(o)}else art.append(c)}
  $$('img',art).forEach(x=>{x.decoding='sync';x.loading='eager'});
  const own=lead?[...lead.children].filter(e=>!e.matches('.gl,.gn')):[],at0=own.map(box),zoom=ar.w/kin.art.offsetWidth;
  host.prepend(sf);host.append(art);
  // these four are drawn by their own script, so their picture stays on top until that has run.
  // YouTube's moon is ready at once; only its panel, a real web page, has to wait
  const late=/^(yt|atlas|chords|tank)$/.test(id),dark=late&&to&&id!=='yt';let panel;if(id==='yt'&&lead){panel=art.firstChild.cloneNode(true);panel.classList.add('keep');art.append(panel)}
- const veil=document.createElement('div');veil.className='veil';document.body.append(veil);
- tile.style.visibility='hidden';st.classList.add('fly-on');
+ const veil=document.createElement('div');veil.className='veil';if(!old){document.body.append(veil);tile.style.visibility='hidden'}st.classList.add('fly-on');st.classList.toggle('fly-next',!!old);
  // the card's picture stands in until the sharp one is ready; for my own things it covers the live one until it is running
- const same=!!film;
  const view=q=>{
-  const T={x:mix(T0.x,T1.x,q),y:mix(T0.y,T1.y,q),s:mix(T0.s,T1.s,q)},w=between(A,W1,q),c=between(A,L1,q),f={x:mix(a.x,F1.x,q),y:mix(a.y,F1.y,q),w:mix(a.w,F1.w,q)};
+  const T={x:mix(T0.x,T1.x,q),y:mix(T0.y,T1.y,q),s:mix(T0.s,T1.s,q)},w=old?W1:between(A,W1,q),c=between(A,L1,q),f={x:mix(a.x,F1.x,q),y:mix(a.y,F1.y,q),w:mix(a.w,F1.w,q)};
   return{q,T,w,c,f,rw:mix(r0,rw,cl(q)),rc:mix(r0,r1*T1.s,cl(q))};
  };
  let H=VH;for(let q=0;q<=1;q+=.05){const v=view(q);H=Math.max(H,(v.w.y+v.w.h-v.T.y)/v.T.s)}
  st.style.height=Math.ceil(H)+'px';st.style.bottom='auto';
- const px=n=>n.toFixed(2)+'px';
- const parts=[
+ // the live product, and its picture from the card, both follow the same path. A picture that is taller loses its extra height on the way
+ const h0=kin.art.offsetHeight,h1=kin.b&&!same&&!kin.mid&&!kin.part&&art.querySelector('.cd0')?Math.min(h0,h0*(F.h/F.w)/(ar.h/ar.w)):h0;
+ const stuck=k=>v=>{const s=v.f.w/v.T.s/F.w,x=(v.f.x-v.T.x)/v.T.s,y=(v.f.y-v.T.y)/v.T.s,o=at0[k];return{transform:'translate('+px(x+(o.x-F.x)*s-o.x)+','+px(y+(o.y-F.y)*s-o.y)+') scale('+s.toFixed(5)+')',opacity:same||panel?1:dark?0:cl((v.q-.3)/.3)}};
+ const ride=(v,q)=>{const s=v.f.w/a.w*zoom/v.T.s,x=(v.f.x-(a.x-ar.x)*v.f.w/a.w-v.T.x)/v.T.s,y=(v.f.y-(a.y-ar.y)*v.f.w/a.w-v.T.y)/v.T.s;return{transform:'translate('+px(x-(lead?L.x:0))+','+px(y-(lead?L.y:0))+') scale('+s.toFixed(5)+')',opacity:lead?1:cl((1-q)/.45),height:px(mix(h0,h1,cl(q*1.6)))}};
+ const parts=old?carry(old,tile,{A,L,full,wide,lead,sf,l0}):[
   [st,v=>{const{T,w}=v;return{transform:'translate('+px(T.x)+','+px(T.y)+') scale('+T.s.toFixed(5)+')',clipPath:'inset('+px((w.y-T.y)/T.s)+' '+px(VW-(w.x+w.w-T.x)/T.s)+' '+px(H-(w.y+w.h-T.y)/T.s)+' '+px((w.x-T.x)/T.s)+' round '+px(v.rw/T.s)+')'}}],
-  [sf,(v,q)=>({clipPath:'inset(0 0 '+px(full-v.c.h/v.T.s)+' 0 round '+px(v.rc/v.T.s)+')',opacity:lead?1:cl((1-q)/.45)})],
+  [sf,(v,q)=>({opacity:lead?1:cl((1-q)/.45)})],
+  ...(lead?[[lead,v=>({clipPath:'inset(0 0 '+px(L.h-v.c.h/v.T.s)+' 0 round '+px(v.rc/v.T.s)+')'})]]:[[sf,v=>({clipPath:'inset(0 0 '+px(full-v.c.h/v.T.s)+' 0 round '+px(v.rc/v.T.s)+')'})]]),
   ...[l0,l1].filter(Boolean).map(l=>[l,(v,q)=>({transform:'scaleY('+(v.c.h/v.T.s/full).toFixed(5)+')',opacity:l===l1?cl(q):1})]),
-  ...own.map((e,k)=>[e,v=>{const s=v.f.w/v.T.s/F.w,x=(v.f.x-v.T.x)/v.T.s,y=(v.f.y-v.T.y)/v.T.s,o=at0[k];return{transform:'translate('+px(x+(o.x-F.x)*s-o.x)+','+px(y+(o.y-F.y)*s-o.y)+') scale('+s.toFixed(5)+')',opacity:same?1:dark?0:cl((v.q-.3)/.3)}}]),
-  [art,(v,q)=>{const s=v.f.w/a.w*zoom/v.T.s,x=(v.f.x-(a.x-ar.x)*v.f.w/a.w-v.T.x)/v.T.s,y=(v.f.y-(a.y-ar.y)*v.f.w/a.w-v.T.y)/v.T.s;return{transform:'translate('+px(x-(lead?L.x:0))+','+px(y-(lead?L.y:0))+') scale('+s.toFixed(5)+')',opacity:lead?1:cl((1-q)/.45)}}],
+  ...own.map((e,k)=>[e,stuck(k)]),
+  [art,ride],
   [veil,(v,q)=>({opacity:cl(q*1.5)})],
   ...$$('.hd,.top',st).map(e=>[e,(v,q)=>({opacity:lead?cl((q-.2)/.5):1})])
  ];
+ if(old)parts.push(...own.map((e,k)=>[e,stuck(k)]),[art,ride]);
+ /* YouTube Summary holds two objects, and the live moon is a different size from the one in the picture. So both moons
+    are laid over each other the whole way, changing size together. The numbers are the moon's middle and width in the picture */
+ let moon=null;
+ if(panel){
+  // where something in the picture would be on the finished page, and the move from there to the live one
+  const u=F.w/a.w,z=1/(u*zoom),from=(n,x,y,w)=>{const b=box(n);return{dx:b.x+b.w/2-F.x-(ar.x+x*ar.w-a.x)*u,dy:b.y+b.h/2-F.y-(ar.y+y*ar.h-a.y)*u,k:b.w/(w*ar.w*u)}},
+   go=o=>q=>'translate('+px(o.dx*(cl(q)-1))+','+px(o.dy*(cl(q)-1))+') scale('+mix(1/o.k,1,cl(q)).toFixed(5)+')',
+   m=$('.yto .moon',lead),bar=$('.yto .bar',lead),o=from(m,.3813,.4996,.576),om=go(o),ob=go(from(bar,.286,.7737,.32));
+  moon=q=>({transformOrigin:'38.13% 49.96%',clipPath:'inset(0 54% 0 0)',transform:'translate('+px(o.dx*z*q)+','+px(o.dy*z*q)+') scale('+mix(1,o.k,q).toFixed(5)+')'});
+  parts.push([m,(v,q)=>({transform:om(q)})],[bar,(v,q)=>({transform:ob(q),opacity:cl((q-.35)/.3)})],[art.firstChild,(v,q)=>moon(cl(q))]);
+ }
  // one clock moves every part, so nothing can drift apart. A frame that comes late slows the move down instead of making it jump
  const was=parts.map(([n])=>[n,n.style.cssText]);let x=to?0:1,v=held?.v||0,raf=0,last=0;
  const show=()=>{const k=view(x);for(const[n,f]of parts)Object.assign(n.style,f(k,x))};
  const step=t=>{
-  const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.to?15:17,d);
+  const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.rush?42:old?13:me.to?15:17,d);
   if(Math.abs(x-me.to)<.002&&Math.abs(v)<.05){me.to?land():home();return}
   show();raf=requestAnimationFrame(step);
  };
@@ -312,16 +368,16 @@ function fly(id,tile,to,held){
  const E=['wheel','touchstart','keydown'];E.forEach(e=>st.addEventListener(e,intent,{passive:true}));
  const off=()=>{
   fl=null;cancelAnimationFrame(raf);E.forEach(e=>st.removeEventListener(e,intent));
-  was.forEach(([n,c])=>n.style.cssText=c);veil.remove();tile.style.visibility='';st.classList.remove('fly-on','fly-off');st.style.cssText='';
+  was.forEach(([n,c])=>n.style.cssText=c);veil.remove();tile.style.visibility='';st.classList.remove('fly-on','fly-off','fly-next');st.style.cssText='';old?.remove();
  };
  const melt=(e,ms=260)=>{e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
  const play=f=>{if(!f)return;f._hold=0;if(f._live)run(f)};
  const sharp=()=>Promise.all([...(kin.b.matches?.('img')?[kin.b]:[]),...$$('img',kin.b).slice(0,4)].map(x=>fill(x,'high')));
  // my own things: the card's picture and the live thing are different, so one fades into the other while they move
- const cover=on=>{if(same||!lead)return;if(on||late&&!panel){art.classList.remove('off');return}Promise.all([panel?0:sharp(),wait(110)]).then(()=>{if(fl===me&&me.to)art.classList.add('off')})};
+ const cover=on=>{if(same||!lead)return;if(on||late&&!panel){art.classList.remove('off');return}Promise.all([panel?Promise.all($$('.moon img',lead).map(i=>i.decode().catch(()=>{}))):sharp(),wait(110)]).then(()=>{if(fl===me&&me.to)art.classList.add('off')})};
  // arrived: hand over to the real thing underneath, which has been in place all along
  const land=()=>{
-  finish();off();sf.style.height=L.h+'px';
+  if(!me.rush)finish();off();sf.style.cssText='height:'+L.h+'px';
   const lit=t=>{const g=$('.gl:not(.sf .gl)',host);if(g?._lit||t>40||!sf.isConnected)melt(sf,500);else requestAnimationFrame(()=>lit(t+1))};lit(0);
   if(same){play(film);Promise.all($$('.fr img.on',film).map(x=>fill(x,'high'))).then(()=>art.remove(),()=>art.remove())}
   else(async()=>{
@@ -333,23 +389,36 @@ function fly(id,tile,to,held){
    while(!up()&&performance.now()-n<2500&&art.isConnected)await wait(60);
    if(panel){await wait(360);melt(panel,220)}await wait(320);art.remove();
   })();
-  art.style.transform='translate('+px(F1.x-(a.x-ar.x)*F.w/a.w-L.x)+','+px(F1.y-(a.y-ar.y)*F.w/a.w-L.y)+') scale('+(F.w/a.w*zoom).toFixed(5)+')';
-  pair[0]&&(pair[0]._hold=0);
+  art.style.transform='translate('+px(F1.x-(a.x-ar.x)*F.w/a.w-L.x)+','+px(F1.y-(a.y-ar.y)*F.w/a.w-L.y)+') scale('+(F.w/a.w*zoom).toFixed(5)+')';art.style.height=px(h1);if(moon)Object.assign(art.firstChild.style,moon(1));
+  pair[0]&&(pair[0]._hold=0);me.rush?.();
  };
  const home=()=>{off();sf.remove();art.remove();const s=still(l0),g=$('.gl',tile);if(g){g.after(s);melt(s,500)}play(pair[0]);clear();refocus()};
- const me=fl={id,to,go(t){me.to=t;st.classList.toggle('fly-off',!t);cover(!t)},end(){me.to?land():home()}};
+ const me=fl={id,to,old,go(t,f){if(old){me.rush=f;return}me.to=t;st.classList.toggle('fly-off',!t);cover(!t)},end(){me.rush=0;me.to?land():home()}};
  // the sharp picture, as soon as it is in
  if(same&&to)Promise.all($$('.fr img.on',film).map(x=>fill(x,'high'))).then(()=>{if(fl===me)art.style.visibility='hidden'},()=>{});
  else if(same)art.style.visibility=lead?'hidden':'';
  if(!same&&lead){if(!to){art.classList.add('off');art.firstChild.offsetWidth}cover(!to)}
  st.classList.toggle('fly-off',!to);show();raf=requestAnimationFrame(step);
 }
-// focus goes back to the card once it has landed, so no ring is drawn around the empty space
-const refocus=()=>back?.focus?.({preventScroll:true});
-const clear=()=>{st.scrollTop=0;st.innerHTML='';st.classList.remove('open');opts.wear?.()};
+// focus goes back to the card once it has landed
+const refocus=()=>refocusOn(back);
+const clear=()=>{st.scrollTop=0;st.innerHTML='';st.classList.remove('open')};
 // the page behind stays exactly where it was, even where a scrollbar takes up room
 const hold=on=>{const b=document.body,p=$('#page');if(on&&!b.classList.contains('lock'))b.style.paddingRight=innerWidth-document.documentElement.clientWidth+'px';if(!on)b.style.paddingRight='';b.classList.toggle('lock',!!on);if(p)p.inert=!!on};
 const fade=(a,b,ms=200)=>st.animate([a,b],{duration:ms,easing:'cubic-bezier(.23,1,.32,1)'});
+// the case study's own layer. Next puts a new one behind the old
+function mount(before,initial){
+ st=initial||document.createElement('div');if(!initial)st.className='st';
+ st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');if(!initial)before?before.before(st):document.body.append(st);
+ pull();st.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  // the extension's landing page belongs to its own page, so go there
+  if(e.target.closest('[data-go=land]')&&!document.documentElement.dataset.app){history.pushState({...history.state,landing:true},'','#landing-page');location.reload();return}
+  if(e.target.closest('[data-x]')){e.preventDefault();leave()}
+  const n=e.target.closest('[data-n]');if(n&&!document.documentElement.dataset.app){e.preventDefault();turn(n.dataset.n,n.matches('.nxt')?n:null)}
+  const g=e.target.closest('.pl img')||e.target.closest('.utility-study .pl button,button[data-zoom]')?.querySelector('img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)
+ });
+}
 async function study(id,el,how){
  if(open===id)return;const go0=el||document.activeElement;
  if(!opts.layout||mine(id)&&!document.documentElement.dataset.app&&!ready.has(id)){try{await need(id)}catch{if(how!=='load')location.href=path(id);return}if(open===id)return}
@@ -357,16 +426,7 @@ async function study(id,el,how){
  if(!st){
   const initial=$('#reading-copy');
   const reuse=initial&&$('.cs',initial)&&document.documentElement.dataset.open===id&&location.hash!=='#landing-page';
-  st=reuse?initial:document.createElement('div');
-  if(!reuse)st.className='st';
-  st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');if(!reuse)document.body.append(st);
-  pull();st.addEventListener('click',e=>{
-   if(e.metaKey||e.ctrlKey||e.shiftKey)return;
-   // the extension's landing page belongs to its own page, so go there
-   if(e.target.closest('[data-go=land]')&&!document.documentElement.dataset.app){history.pushState({...history.state,landing:true},'','#landing-page');location.reload();return}
-   if(e.target.closest('[data-x]')){e.preventDefault();leave()}
-   const n=e.target.closest('[data-n]');if(n&&!document.documentElement.dataset.app){e.preventDefault();turn(n.dataset.n,n.matches('.nxt')&&$('.film',n))}
-   const g=e.target.closest('.pl img')||e.target.closest('.utility-study .pl button,button[data-zoom]')?.querySelector('img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)});
+  mount(null,reuse?initial:0);
  }
  const load=how==='load',again=!load&&fl&&fl.id===id&&fl;if(fl&&!again)fl.end();
  if(!load){snd.hush();snd.ui('open')}
@@ -389,6 +449,7 @@ function shut(){
  // after Next, the card may be further down the page: bring it into view behind the case study
  if(t&&!fl&&!seen(t)){t.closest('[data-r]')?.classList.add('in');t.scrollIntoView({block:'center',behavior:'instant'})}
  t=seen(t);
+ if(fl?.old){fl.go(0,()=>{if(open)return;const t=seen(opts.tile(id));if(t)fly(id,t,0);else fade({opacity:1},{opacity:0},160).onfinish=()=>{if(!open)clear()}});document.dispatchEvent(new Event('q-shut'));return}
  if(fl)fl.go(0);
  else if(!calm&&t){fly(id,t,0,held);held?.veil()}
  else{held?.veil();fade({opacity:1},{opacity:0},160).onfinish=()=>{if(!open)clear()}}
@@ -438,7 +499,7 @@ let kc;function card(on=!kc?.classList.contains('on')){
  if(!kc){kc=document.createElement('div');kc.className='kyc';kc.tabIndex=-1;kc.setAttribute('role','dialog');kc.setAttribute('aria-label','Keys');kc.innerHTML='<ul>'+KEYS.map(r=>'<li><span>'+r.slice(0,-1).map(k=>'<kbd data-k="'+k[0]+'">'+k[1]+'</kbd>').join('')+'</span>'+r.at(-1)+'</li>').join('')+'</ul>';document.body.append(kc);kc.offsetWidth;
   let word='';addEventListener('keydown',e=>{if(!kc.classList.contains('on'))return;const k=e.key.toLowerCase();word=(word+k).slice(-4);if(k==='escape'){e.stopPropagation();card(false)}[k,word==='hire'?'hire':''].forEach(k=>{const b=$$('kbd',kc).find(b=>b.dataset.k===k);if(b){b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),150)}})},true);
   document.addEventListener('pointerdown',e=>{if(kc.classList.contains('on')&&!e.target.closest('.kyc,[data-keys]'))card(false)})}
- if(on)kc._b=document.activeElement;kc.classList.toggle('on',on);kc.inert=!on;snd.ui(on?'open':'close');on?kc.focus({preventScroll:true}):kc._b?.focus?.({preventScroll:true})}
+ if(on)kc._b=document.activeElement;kc.classList.toggle('on',on);kc.inert=!on;snd.ui(on?'open':'close');on?kc.focus({preventScroll:true}):refocusOn(kc._b)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-keys]'))card()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-study]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();study(a.dataset.study,a)});
 
@@ -451,4 +512,4 @@ const soundBtn=()=>'<button class="snd" data-sound aria-pressed="'+snd.on+'" ari
 // a value that follows its target like a spring
 function spring(get,k=170,c=26){let x=0,v=0,to=0,raf=0,l=0;const step=t=>{const d=Math.min(.032,(t-l)/1000||.016);l=t;for(let i=0;i<2;i++){v+=(k*(to-x)-c*v)*d/2;x+=v*d/2}if(Math.abs(to-x)<.0004&&Math.abs(v)<.0004){x=to;v=0;raf=0;get(x,0);return}get(x,v);raf=requestAnimationFrame(step)};return{set(t,now){to=t;if(now||calm){x=t;v=0;get(x,0);return}if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},kick(q){v+=q;if(!raf){l=performance.now();raf=requestAnimationFrame(step)}},get x(){return x},get to(){return to}}}
 function start(o={}){Object.assign(opts,o);reveal($('#page'));$$('[data-snd]').forEach(e=>e.outerHTML=soundBtn());links();clocks();setInterval(clocks,5000);prepare($('#page'));films($('#page'))}
-return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,prepare,page,thrifty,replay,study,need,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();
+return{$,$$,calm,fine,wait,W,L,LINKS,MAIL,snd,NOTE,film,films,fill,prepare,page,thrifty,replay,study,need,stage,refocus:refocusOn,opts:x=>Object.assign(opts,x),reveal,time,spring,start,toast,copy,im,src,url,soundBtn,get open(){return open}}})();
