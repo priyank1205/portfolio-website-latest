@@ -23,7 +23,10 @@ const ba=(o,n,w,cap,rows)=>fg('ba','<p class="hdl">Drag to compare</p><div class
 const win=(x,n,alt,cap,a)=>fg('win','<p class="hdl">'+x+'</p><div class="wnd"'+(a?' style="--wa:'+a+'"':'')+'><img class="on" src="'+src(n)+'" alt="'+alt+'"></div>',cap);
 const bits=(x,l,c,cap)=>fg('bits '+c,'<p class="hdl">'+x+'</p><div class="bg3">'+l.map(b=>'<div><img src="'+src(b[0])+'" alt=""><b>'+b[1]+'</b></div>').join('')+'</div>',cap);
 const share=(x,n,l,cap)=>fg('shr','<p class="say"><span class="on">'+x+'</span></p><div class="sq"><img src="'+src(n)+'" alt="The shared image">'+l.map(k=>'<span style="top:'+k[0]+'%">'+k[1]+'</span>').join('')+'</div>',cap);
-const relatedStudy=(id,label)=>'<p class="lng"><a href="'+Q.L+W.find(w=>w.id===id).u+'.html"><span class="u">'+label+'</span> →</a></p>';
+const relatedStudy=(id,preview,title,description)=>{
+const study=W.find(w=>w.id===id);
+return sc(title,description)+'<a class="related" href="'+Q.L+study.u+'.html"><figure data-r><div class="pl tolp" data-preview="'+id+'"><span class="o"><span class="lpv">'+im(preview)+'</span></span></div><figcaption>See the '+title+' case study ↗</figcaption></figure></a>';
+};
 const D={
 kp:{f:[['Role','Sole designer'],['Team','3 people (CEO, 1 PM, 1 developer)'],['When','2024 to 2025, about eight weeks'],['Made','Onboarding, the event, landing pages and registration']],full:1,b:()=>
 sc('Practice before the first score','Khiladipro uses the phone camera to score fitness drills. They wanted a sports olympiad that students aged 12 to 18 could enter from home. They hoped it would draw casual players as well as serious athletes.','When I reviewed the app, I found four gaps in the experience for new players. I proposed a practice session so they could learn where to stand and what the camera counts before their score mattered.')
@@ -62,7 +65,7 @@ sc('About two visitors a day','CEDA, at Ashoka University, publishes India’s s
 +fg('one sdl post',line('Almost two years later, CEDA was still posting them.')+'<span class="xp"><img src="'+src('cd-post')+'" alt="CEDA’s post on X with a shared chart from the portal"></span>','CEDA on X, 24 March 2026')
 +sc('How it ended','Everything I designed shipped. Before the release, I asked CEDA to use the portal themselves and report what broke.','I haven’t had access to usage numbers since, so I can’t say how many people visit now.')
 +agn('What I’d do differently now',[['Link the post to its chart','In my design, each image carried the address of its own chart. The ones I’ve seen posted link to CEDA’s homepage. I’d make sure that link survived.'],['Start with the phone','I designed the portal for a desktop. But someone who taps on a post is probably holding a phone.'],['Watch people compare','Two charts can show two different years. That’s useful, and easy to misread. I’d test it with readers.']])
-+relatedStudy('ag','Read the Ecometer and Agrimarket case study')},
++relatedStudy('ag','ag-study','Ecometer and Agrimarket','Before the portal, I worked on two dashboards for CEDA. The compare button started in Ecometer, where you can plot several prices on one chart.')},
 mp:{f:[['Role','Sole designer'],['Team','3 people (CEO, 1 PM, 1 developer)'],['When','2024, about two months']],b:()=>
 sc('Make staying worth more','Players were taking out much of the money in their wallets, and the business wanted more of it to stay in play.','One way to do that is to hide the exit. I took the other way: make staying worth more, and show the maths.')
 +fg('bill','<div class="stage"><span class="ph0">'+im('mp-deposit')+'<span class="hc"><span class="hl"></span></span></span></div><ul class="bl">'+BILL.map(r=>'<li tabindex="0" style="--y:'+r[3]+'%;--g:'+r[4]+'%"><div class="r"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'+(r[2]?'<div class="w">'+r[2]+'</div>':'')+'</li>').join('')+'</ul>','The deposit summary reads like a bill. '+(fine?'Point at a line':'Tap a line'))
@@ -111,7 +114,7 @@ sc('People want a price. It asked for a tool.','Agrimarket tracks what crops sel
 +flip([['eco-ws','Ecometer'],['sedp-new','The portal that followed']],'').replace('<div class="fr2">','<p class="hdl">Watch what doesn’t move</p><div class="fr2">')
 +sc('How it ended','Both dashboards shipped, and they led to the third.')
 +agn('What I’d do differently now',[['Say it in plain words','“Modal price” is the most common price that day. I’d just say that.'],['Remember your crop','It opens on apples. I’d bring people back to the crop and state they looked at last.'],['Design for the phone too','I designed both for a desktop. A crop price is worth checking from anywhere.']])
-+relatedStudy('sedp','Read the CEDA data portal case study')}};
++relatedStudy('sedp','sedp-study','CEDA data portal','On the portal, you can put two maps side by side. Each keeps its own year and filters, so you can see what changed.')}};
 const BILL=[['Add cash','₹500','',47.6,4.6],['GST, 28%','−₹140','Tax on every deposit.',51.7,4.5],['GST cashback','+₹140','Mega Poker pays it back.',55.7,6.2],['Added to deposit','₹500','',63.3,4.6],['Bonus','+₹250','Goes to a separate, locked wallet.',67.8,6.4],['You receive','₹750','',77,5.8]];
 const TP={ph:'.4635'};
 const GO='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
@@ -130,6 +133,8 @@ const seen=(e,f,th=.45)=>{const io=new IntersectionObserver(x=>x.forEach(y=>f(y.
 document.addEventListener('q-shut',clean);
 document.addEventListener('q-paint',e=>{clean();const id=e.detail,st=$('.st');if(!$('.cs',st))return;
 const glow=(el,id,o)=>lights.push(S.glow(el,id,o));
+const preview=$('.tolp[data-preview]',st);
+if(preview)glow(preview,preview.dataset.preview,{rest:.8,w:.56,h:.5});
 $$('.stage,.pl.one,.pl.scr,.pl.sm,.pl.rg,.pl.site,.pl.duo,.pl.away,.pl.strip,.pl.room,.pl.tri,.pl.ccs,.pl.turn,.pl.win,.pl.bits,.pl.shr,.pl.ba',st).forEach(x=>glow(x,id,x.classList.contains('rg')||x.matches('.site,.duo')?{rest:.58,w:.6,h:.66}:x.classList.contains('away')?{rest:.55,w:.5,h:.56}:x.matches('.room')?{rest:.6,w:.5,h:.58}:x.matches('.tri,.ccs,.turn,.win,.bits,.shr,.ba')?{rest:.6,w:.6,h:.62}:x.classList.contains('strip')?{rest:.62,w:.62,h:.6}:x.classList.contains('stage')?{rest:.62,w:.24,h:.52}:{rest:.62,w:.46,h:.52}));{const t=$('.nxt',st),d=/sedp|ag/.test(t.dataset.n),ph=innerWidth<761;glow(t,t.dataset.next||t.dataset.n,{rest:.95,x:ph?.5:.7,y:ph?.78:.66,w:ph?.7:d?.46:.38,h:ph?.4:.6})}
 /* the top line says where you are; the bottom edge melts until the end */
 const nx=$('.nxt',st),sheet=$('.pg0',st),lift=Q.sheetLift(sheet,nx),lb=$('.now2',st),hs=$$('.sc h2',st),nm=lb.textContent,ml=$('.st>.melt'),aw=$('.away',st),si=$('.site',st),hz=$('.hz',st),wk=$('.wk0',st),rm=$('.rm',st),tn=$$('.turn',st);let cur=nm;
