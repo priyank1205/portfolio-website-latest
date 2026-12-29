@@ -269,8 +269,12 @@ const turn=(id,f)=>at(id,()=>next(id,f));
 function next(id,nx){
  fl?.end();snd.hush();snd.ui('open');free();
  const old=st;releaseStudy();forget();
- mount(old);st.classList.add('open');old.classList.add('gone');old.inert=true;
- begin(id);history.replaceState({...history.state,q:id,sub:undefined},'',path(id));st.focus({preventScroll:true});
+ mount(old);st.classList.add('open');old.inert=true;
+ // every way into another study replaces this one, so Back always goes to the portfolio
+ begin(id);history.replaceState({...history.state,q:id},'',path(id));st.focus({preventScroll:true});
+ // the picture at the end of a study grows into the one it shows
+ if(nx?.matches('.related')){const el=st;el.classList.add('over');if(grow({from:$('.lpv',nx),page:el,marks:Data.ENDS[id],to:1,old,land(){el.classList.remove('over');old.remove();finish()}}))return;el.classList.remove('over');nx=null}
+ old.classList.add('gone');
  if(nx&&!calm&&seen($('.lead',st))){fly(id,nx,1,null,old);return}
  const done=()=>{if(old.isConnected){old.remove();if(st.isConnected&&open===id)finish()}},E=['wheel','touchstart','keydown'];
  old.animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=done;
@@ -429,7 +433,7 @@ function fly(id,tile,to,held,old){
 /* The picture at the end of some studies is a photo of another page, and pressing it turns it into that page. The real page is
    laid out full size behind the photo, with every piece placed exactly where the photo shows it. Then both grow to fill the
    screen while the photo melts away. Going back is the same thing in reverse, so you land where you left off. */
-function grow({from,page,marks=[],to,held,land,home,kid,a}){
+function grow({from,page,marks=[],to,held,land,home,old}){
  const im=$('img',from),pane=from?.closest('.pl');if(calm||!im?.naturalWidth||!seen(from))return null;fl?.end();
  page.style.transform=page.style.clipPath='none';
  const W0=page.clientWidth,VW=innerWidth,VH=innerHeight,top=page.scrollTop,tall=im.naturalHeight/im.naturalWidth,round=parseFloat(getComputedStyle(from).borderTopLeftRadius)||0,
@@ -467,48 +471,18 @@ function grow({from,page,marks=[],to,held,land,home,kid,a}){
   pic.style.opacity=!kids.length?cl((.85-q)/.5):quick?cl((.2-q)/.14):cl((.42-q)/.3);veil.style.opacity=cl(q*1.5);if(slim)bars.forEach(e=>e.style.opacity=e.matches('.plr')?cl((q-.8)/.18):cl((q-.3)/.4));
  };
  const step=t=>{
-  const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.to?15:17,d);
-  if(Math.abs(x-me.to)<.002&&Math.abs(v)<.05){me.end();return}
+  const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.rush?42:me.to?15:17,d);
+  if(Math.abs(x-me.to)<.002&&Math.abs(v)<.05){const f=me.rush;me.end();f?.();return}
   show();raf=requestAnimationFrame(step);
  };
- const me=fl={pic:1,a,kid,to,go(t){me.to=t;page.classList.toggle('fly-off',!t);veil.classList.toggle('stop',!!t)},end(){
-  fl=null;me.done=1;cancelAnimationFrame(raf);kids.forEach(m=>m&&(m.e.style.cssText=m.css));bars.forEach(e=>e.style.opacity='');page.style.cssText='';page.classList.remove('grow-on','fly-off');
+ const me=fl={pic:1,to,old,go(t,f){if(f){me.rush=f;return}me.to=t;page.classList.toggle('fly-off',!t);veil.classList.toggle('stop',!!t)},end(){
+  fl=null;me.done=1;me.rush=null;cancelAnimationFrame(raf);kids.forEach(m=>m&&(m.e.style.cssText=m.css));bars.forEach(e=>e.style.opacity='');page.style.cssText='';page.classList.remove('grow-on','fly-off');
   copy.replaceWith(im);pic.remove();veil.remove();me.to?land():home()}};
  me.go(to);show();raf=requestAnimationFrame(step);return me;
 }
-/* A study opened from the end of another sits on top of it. The one underneath keeps its place, its listeners and its lights,
-   just out of sight, so Back returns to the very same spot. */
-let under=[],level=1;
-const layer=d=>document.dispatchEvent(new CustomEvent('q-layer',{detail:d}));
-const forget=()=>{if(lid){lid.el?.remove();lid.near?.disconnect();lid=null;st.classList.remove('behind');st.inert=false}st?.classList.remove('over');if(!under.length)return;under.splice(0).forEach(p=>{releaseStudy(p.st,p.nio);p.nxo?.disconnect();p.st.remove()});layer('drop')};
-// what happens at either end, whichever way it was heading when it started
-const both=(p,k)=>({a:p.a,kid:k,from:$('.lpv',p.a),page:k.st,marks:Data.ENDS[k.id],
- land(){if(under.at(-1)?.st!==p.st)return;finish();p.st.classList.add('behind');p.st.inert=true},
- home(){releaseStudy(k.st,k.nio);k.nxo?.disconnect();k.st.remove();layer('over');if(st===p.st)refocusOn(p.a)}});
-function into(id,a,pop){
- const turned=fl?.pic&&fl.a===a&&!fl.to&&fl;if(!turned)fl?.end();
- finish();free();snd.hush();snd.ui('open');
- const s=history.state,p={st,id:open,nio,nxo,a,level};under.push(p);level++;
- if(turned){({st,nio,nxo,later}=turned.kid);open=id;updateHead(pair(id)[0]);turned.go(1)}
- else{
-  layer('under');nio=nxo=null;mount(p.st);p.st.classList.remove('over');st.classList.add('open','over');begin(id);
-  const k={st,id},b=both(p,k);
-  if(!grow({...b,to:1}))st.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'}).onfinish=b.land;
- }
- if(!pop)history.pushState({q:id,up:level,sub:1,deep:s?.deep},'',path(id));
- st.focus({preventScroll:true});
-}
-function outof(){
- const held=pulled,p=under.pop(),me=fl?.pic&&fl.a===p.a&&fl;pulled=null;if(!me)fl?.end();
- free();snd.ui('close');
- const k=Object.assign(me?me.kid:{},{st,id:open,nio,nxo,later});
- ({st,nio,nxo}=p);later=null;open=p.id;level=p.level;updateHead(pair(open)[0]);
- st.inert=false;st.classList.remove('behind');
- if(me){me.go(0);return}
- const b=both(p,k),g=grow({...b,to:0,held});held?.veil();
- if(!g)k.st.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out',fill:'forwards'}).onfinish=b.home;
-}
-/* The landing page of YouTube Summary lies over its study the same way, but it isn't a study: it has a # address of its own.
+// the landing page goes when its study does
+const forget=()=>{if(!lid)return;lid.el?.remove();lid.near?.disconnect();lid=null;st.classList.remove('behind');st.inert=false};
+/* The landing page of YouTube Summary grows from its picture too, but it isn't a study. It lies over its own study, with a # address, and closing it returns there.
    hash: that address, fill: writes the page, start: brings it to life once it is still, a: the picture it grows from,
    load: shows the study underneath, for someone who came straight to the landing page. */
 let lid=null;
@@ -554,11 +528,11 @@ const fade=(a,b,ms=200)=>st.animate([a,b],{duration:ms,easing:'cubic-bezier(.23,
 function mount(before,initial){
  st=initial||document.createElement('div');if(!initial)st.className='st';
  st.tabIndex=-1;st.setAttribute('role','dialog');st.setAttribute('aria-modal','true');if(!initial)before?before.before(st):document.body.append(st);
- pull(st,{can:()=>!document.documentElement.dataset.app&&(under.length||$('#v')),below:()=>under.at(-1)?.st});st.addEventListener('click',e=>{
+ pull(st,{can:()=>!document.documentElement.dataset.app&&$('#v'),below:()=>null});st.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey)return;
   if(e.target.closest('[data-x]')){e.preventDefault();leave()}
   const n=e.target.closest('[data-n]');if(n&&!document.documentElement.dataset.app){e.preventDefault();turn(n.dataset.n,n.matches('.nxt')?n:null)}
-  const a=e.target.closest('.related');if(a){e.preventDefault();into($('[data-preview]',a).dataset.preview,a)}
+  const a=e.target.closest('.related');if(a){e.preventDefault();turn($('[data-preview]',a).dataset.preview,a)}
   if(lid&&e.target.closest('[data-go=land]')&&!lid.on){lift(1);if(!backing)lidUrl()}
   const g=e.target.closest('.pl img')||e.target.closest('.utility-study .pl button,button[data-zoom]')?.querySelector('img');if(g&&getComputedStyle(g).cursor==='zoom-in')zoom(g)
  });
@@ -583,15 +557,15 @@ async function study(id,el,how){
  else if(t&&!calm){begin(id);focus();fly(id,t,1)}
  else{paint(id);fade({opacity:0},{opacity:1})}
  if(document.activeElement!==st&&!st.contains(document.activeElement))focus();
- const s=history.state;if(load)history.replaceState({...s,q:id,sub:undefined,deep:!(s&&s.q&&!s.deep)},'');else if(how!=='pop'&&!backing)history.pushState({q:id},'',path(id));level=history.state?.up||1;
+ const s=history.state;if(load)history.replaceState({...s,q:id,deep:!(s&&s.q&&!s.deep)},'');else if(how!=='pop'&&!backing)enter(id);
 }
 function shut(){
- if(!open)return;if(fl?.pic)fl.end();free();forget();
+ if(!open)return;if(fl?.pic&&!fl.old)fl.end();free();forget();
  const id=open,held=pulled;pulled=null;open=null;later=null;document.dispatchEvent(new Event('q-home'));updateHead();releaseStudy();snd.ui('close');
  hold(0);
  let t=opts.tile&&opts.tile(id);
  // after Next, the card may be further down the page: bring it into view behind the case study
- if(t&&!fl&&!seen(t)){t.closest('[data-r]')?.classList.add('in');t.scrollIntoView({block:'center',behavior:'instant'})}
+ if(t&&!fl&&!seen(t)){const r=t.closest('[data-r]');if(r){r.style.transition='none';r.classList.add('in');r.offsetWidth;r.style.transition=''}t.scrollIntoView({block:'center',behavior:'instant'})}
  t=seen(t);
  if(fl?.old){fl.go(0,()=>{if(open)return;const t=seen(opts.tile(id));if(t)fly(id,t,0);else fade({opacity:1},{opacity:0},160).onfinish=()=>{if(!open)clear()}});document.dispatchEvent(new Event('q-shut'));return}
  if(fl)fl.go(0);
@@ -626,30 +600,30 @@ function pull(el,{can,below}){
 }
 // Close at once and let the browser's history catch up. If something else was opened meanwhile, it gets its own entry then
 let backing=0;
-// up counts the steps back to the home page: one for a card, one more for each study opened from the end of another
+// one rule: Back, Esc, the browser's Back and pulling down all leave a study for the portfolio, however it was reached
+// after Next, closing scrolls the home page to a different card, so the browser mustn't put it back where it was
+const enter=id=>{history.scrollRestoration='manual';history.pushState({q:id},'',path(id))};
 function leave(){
  const s=history.state;
  if(lid?.on){
   if(backing);else if(s?.landing){backing=1;history.back()}else history.replaceState(s,'',location.pathname);
   lift(0);return}
  if(document.documentElement.dataset.app){location.href='/#own';return}
- if(backing){under.length?outof():shut();return}
- if(under.length){backing=1;outof();history.back();return}
- if(s&&s.q&&!s.deep){backing=1;shut();history.go(-(s.up||1));return}
+ if(backing){shut();return}
+ if(s&&s.q&&!s.deep){backing=1;shut();history.back();return}
  shut();history.pushState(null,'','/')}
 addEventListener('popstate',e=>{
- const s=e.state||{},q=s.q,p=under.at(-1),app=document.documentElement.dataset.app;
+ const s=e.state||{},q=s.q,app=document.documentElement.dataset.app;if(!q)history.scrollRestoration='auto';
  if(backing){backing=0;
   // reopened before the browser caught up
   if(lid?.on){lidUrl();return}if(app)return;
-  if(open){if(open!==q)history.pushState({q:open,up:level},'',path(open))}
+  if(open){if(open!==q)enter(open)}
   // closed twice, faster than the browser could follow: go the rest of the way
-  else if(q){if(s.deep)history.pushState(null,'','/');else{backing=1;history.go(-(s.up||1))}}
+  else if(q){if(s.deep)history.pushState(null,'','/');else{backing=1;history.back()}}
   return}
  if(app)return;
  if(!q)shut();
- else if(p&&p.id===q&&p.level===(s.up||1))outof();
- else if(open&&(open!==q||level!==(s.up||1))){const a=s.sub&&$('.related [data-preview="'+q+'"]',st);if(a&&(s.up||1)===level+1)into(q,a.closest('.related'),1);else at(q,()=>{fl?.end();forget();paint(q);level=s.up||1})}
+ else if(open&&open!==q)at(q,()=>{fl?.end();forget();paint(q)});
  else if(!open)study(q,null,'pop')});
 /* Enlarging a picture is the same move as opening a card: it lifts out of where it sits, on the same spring, and goes back there.
    Click, Esc or a flick closes it, and all of them can turn it around halfway. */

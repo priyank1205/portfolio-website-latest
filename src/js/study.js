@@ -143,11 +143,6 @@ let off=[],lights=[];
 const clean=()=>{off.forEach(f=>f());off=[];lights.forEach(c=>Light.drop(c));lights=[]},on=(e,t,f,o)=>{e.addEventListener(t,f,o);off.push(()=>e.removeEventListener(t,f,o))};
 const seen=(e,f,th=.45)=>{const io=new IntersectionObserver(x=>x.forEach(y=>f(y.isIntersecting)),{threshold:th});io.observe(e);off.push(()=>io.disconnect())};
 document.addEventListener('q-shut',clean);
-// a study underneath another keeps its listeners and lights until it's back on top, or gone for good
-const kept=[];document.addEventListener('q-layer',e=>{
- if(e.detail==='under'){kept.push([off,lights]);off=[];lights=[]}
- else if(e.detail==='over'){clean();[off,lights]=kept.pop()||[[],[]]}
- else{const now=[off,lights];for(const k of kept.splice(0)){[off,lights]=k;clean()}[off,lights]=now}});
 document.addEventListener('q-paint',e=>{clean();const id=e.detail,st=$('.st');if(!$('.cs',st))return;
  const glow=(el,id,o)=>lights.push(S.glow(el,id,o));
  const preview=$('.tolp[data-preview]',st);

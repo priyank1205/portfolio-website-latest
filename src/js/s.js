@@ -28,6 +28,5 @@ const ROOM={next:['#f3ece7','#c98a6a','#e2b698','#a8674c','#f2dccb','#ecd2bf'],f
 const MOOD=Array.from({length:15},(_,i)=>Light.tone(!i?ROOM.next:i>13?ROOM.done:ROOM.found.map((c,k)=>ORD.indexOf(k)<(i<2?0:(i-1)>>1)?ROOM.up[k]:c)));
 function room(el){const f=$('[data-film=kp]',el);if(!f)return null;let now=null,l=0;
  return()=>{const to=MOOD[f._i||0],t=performance.now(),d=Math.min(.1,(t-l)/1000);l=t;if(!now||calm)return now=new Float32Array(to);const k=1-Math.exp(-d*3.4);for(let i=0;i<18;i++)now[i]+=(to[i]-now[i])*k;return now}}
-let lead;const kept=[];document.addEventListener('q-layer',e=>{const d=e.detail;if(d==='under'){kept.push(lead);lead=null}else if(d==='over'){if(lead)Light.drop(lead);lead=kept.pop()}else kept.splice(0).forEach(c=>c&&Light.drop(c))});
-document.addEventListener('q-paint',e=>{if(lead)Light.drop(lead);const p=$('.pl.lead');lead=glow(p,e.detail,{rest:.95,w:.52,h:.6})});document.addEventListener('q-shut',()=>{if(lead)Light.drop(lead);lead=null});
+let lead;document.addEventListener('q-paint',e=>{if(lead)Light.drop(lead);const p=$('.pl.lead');lead=glow(p,e.detail,{rest:.95,w:.52,h:.6})});document.addEventListener('q-shut',()=>{if(lead)Light.drop(lead);lead=null});
 return{glow,uke,SEQ,OPEN,notes,hue,melt}})();
