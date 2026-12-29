@@ -9,7 +9,7 @@ em.it2{font-family:N,Georgia,serif;font-style:italic;font-weight:400;letter-spac
 .hole .qn{font-size:clamp(25px,2.3vw,32px);line-height:1.16;letter-spacing:-.016em;font-weight:500;text-wrap:balance;max-width:13em;margin-top:10px}
 .hole .an{font-size:19px;line-height:1.42;letter-spacing:-.014em;margin-top:12px;max-width:23em;min-height:4.3em;text-wrap:pretty}
 .hole .nx2{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:26px;min-height:40px}
-.hole .nx2 button{display:inline-flex;align-items:center;gap:10px;padding:8px 0;transition:color var(--d-1);text-align:left}.hole .nx2 kbd{font:inherit;font-size:12px;display:inline-grid;place-items:center;height:24px;min-width:26px;padding:0 6px;border-radius:7px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1.5px 0 rgba(0,0,0,.1);color:var(--soft);transition:translate .1s,box-shadow .1s}
+.hole .nx2 button{display:inline-flex;align-items:center;gap:10px;padding:8px 0;transition:color var(--d-1),scale .3s var(--sp);text-align:left}.hole .nx2 kbd{font:inherit;font-size:12px;display:inline-grid;place-items:center;height:24px;min-width:26px;padding:0 6px;border-radius:7px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1.5px 0 rgba(0,0,0,.1);color:var(--soft);transition:translate .1s,box-shadow .1s}
 .hole.dn .nx2 kbd{translate:0 1.5px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .lv{display:flex;gap:var(--s-1)}.lv i{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,.14);transition:background .3s,scale .4s var(--spb)}.lv i.on{background:var(--ink)}.lv i.now3{scale:1.35}
 .swp{animation:swp .55s var(--sp) both}@keyframes swp{from{opacity:0;translate:0 12px;filter:blur(5px)}}
@@ -34,7 +34,7 @@ html{background:var(--under)}body{background:var(--under)!important}.edge{positi
 /* the footer is the sky over Bengaluru right now. page.js sets --sky, and --ux for the words on it */
 .under{height:min(600px,76vh)!important;color:var(--ux,var(--ink))!important;background:var(--sky,var(--under))}.under .m{color:color-mix(in srgb,var(--ux,var(--ink)) var(--um,66%),transparent)!important}.under ul a{opacity:1!important}
 .str{position:absolute!important;left:0;top:0;width:100%;height:62%;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent);pointer-events:none}
-.under .bt3{display:flex;justify-content:space-between;align-items:center;gap:var(--s-5);padding:0 calc(var(--pad) + 4px) 22px}.under .bt3 ul{display:flex;gap:22px;padding:0}.under .bt3 ul a,.under .bt3 button{padding:8px 0;transition:opacity var(--d-1)}
+.under .bt3{display:flex;justify-content:space-between;align-items:center;gap:var(--s-5);padding:0 calc(var(--pad) + 4px) 22px}.under .bt3 ul{display:flex;gap:22px;padding:0}.under .bt3 ul a,.under .bt3 button{padding:8px 0;transition:opacity var(--d-1),scale .3s var(--sp)}
 @media (hover:hover) and (pointer:fine){.under .m:hover{color:inherit!important}.under .bt3 ul a:hover{opacity:.55!important}.hole .nx2 button:hover{color:var(--soft)}}
 @media (max-width:1020px) and (min-width:761px){.me4{grid-template-columns:1fr 1fr}.me4 .t{aspect-ratio:4/3}.brd{width:50%}.mp2{width:62%}}
 @media (max-width:760px){.hero h1{font-size:31px}.hero h1 br{display:none}

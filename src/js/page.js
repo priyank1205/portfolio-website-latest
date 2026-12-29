@@ -36,7 +36,7 @@ if(!Q.thrifty)Q.page.then(()=>{const near=new IntersectionObserver(es=>es.forEac
 cards.forEach(a=>{
  ['pointerenter','pointerdown','focus'].forEach(e=>a.addEventListener(e,()=>Q.need(a.dataset.study).catch(()=>{}),{passive:true}));
  // resting on a card, or a finger that has landed and isn't scrolling, lays its page out ahead of the click
- a.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&soon(a,70));a.addEventListener('pointerleave',stop);a.addEventListener('focus',()=>soon(a,120));
+ a.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&soon(a,70));a.addEventListener('pointerleave',stop);
  a.addEventListener('pointerdown',e=>e.pointerType!=='mouse'&&soon(a,40));a.addEventListener('pointercancel',stop);
 });
 // on a phone, the card in the middle when scrolling stops is the one likely to be tapped
