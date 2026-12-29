@@ -346,7 +346,7 @@ const parts=[
 const was=parts.map(([n])=>[n,n.style.cssText]);let x=to?0:1,v=held?.v||0,raf=0,last=0;
 const show=()=>{const k=view(x);for(const[n,f]of parts)Object.assign(n.style,f(k,x))};
 const step=t=>{
-const d=last?Math.min(.034,Math.max(.004,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.to?15:17,d);
+const d=last?Math.min(.034,Math.max(0,(t-last)/1000)):.016;last=t;[x,v]=glide(x,v,me.to,me.to?15:17,d);
 if(Math.abs(x-me.to)<.002&&Math.abs(v)<.05){me.to?land():home();return}
 show();raf=requestAnimationFrame(step);
 };
@@ -365,11 +365,12 @@ finish();off();sf.style.height=L.h+'px';
 const lit=t=>{const g=$('.gl:not(.sf .gl)',host);if(g?._lit||t>40||!sf.isConnected)melt(sf,500);else requestAnimationFrame(()=>lit(t+1))};lit(0);
 if(same){play(film);Promise.all($$('.fr img.on',film).map(x=>fill(x,'high'))).then(()=>art.remove(),()=>art.remove())}
 else(async()=>{
-if(dark)own.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}));
+if(dark)own.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'}));
 const n=performance.now(),up=()=>id!=='yt'||$('.ytp.in',lead);
-await(late?new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))):Promise.race([sharp(),wait(5000)]));art.classList.add('off');
+await(late?new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))):Promise.race([sharp(),wait(5000)]));
+if(dark)await wait(180);art.classList.add('off');
 while(!up()&&performance.now()-n<2500&&art.isConnected)await wait(60);
-if(panel)melt(panel,220);await wait(320);art.remove();
+if(panel){await wait(360);melt(panel,220)}await wait(320);art.remove();
 })();
 art.style.transform='translate('+px(F1.x-(a.x-ar.x)*F.w/a.w-L.x)+','+px(F1.y-(a.y-ar.y)*F.w/a.w-L.y)+') scale('+(F.w/a.w*zoom).toFixed(5)+')';
 pair[0]&&(pair[0]._hold=0);
