@@ -18,7 +18,7 @@ White paper, with coloured light pooling under each product. The products bring 
 - **Opening things.** Whatever you press turns into what it opens. A card grows into its study (`fly()` in `src/js/q.js`). The picture at the end of a study grows into the page it shows (`grow()`). Closing a card can be turned around halfway, and both become a short fade for people who ask for less motion.
 - **Things come from somewhere.** A case study grows out of its card and goes back into it. A new screen slides in the way the real app would do it. Nothing just appears.
 - **Pressing.** Cards give a little under a finger or a click. Nothing tilts towards the pointer.
-- **Space.** `--pad` at the page edge, `--gap-x` and `--gap-y` between cards. Inside a card, use `--s-1` to `--s-6`.
+- **Space.** The home page is mostly room. `--edge` is its left and right edge, `--gap-sec` sits above each part, `--gap-x` and `--gap-y` go between cards, and `--gap-cap` between a card and its name. A phone takes up about 70% of its card and no more, so there is always paper around it. Everywhere else the page edge is `--pad`. Inside a card, use `--s-1` to `--s-6`.
 - **Before and after.** Old screens are grey and tagged Before, so nobody mistakes them for my work.
 - **Phones.** One breakpoint at 760px. Cards go to one column, or two for small ones. A heading sits above its picture, never over it. Anything that sticks while you scroll has to fit a short screen, words included. `turn` doesn't stick on a phone: its steps play by themselves, and a tap moves on.
 - **Class names.** `q.css` reaches every page, so give anything new in it a name no app uses. A short one like `.pv` broke a button in two of them.

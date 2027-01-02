@@ -26,8 +26,11 @@
  /* Space */
  --pad:24px; /* Left and right edge of the page. 18px on phones */
  --w:1080px; /* Widest a case study gets */
- --gap-y:32px; /* Between rows of cards */
- --gap-x:14px; /* Between cards */
+ --edge:max(clamp(32px,7vw,120px),calc((100vw - 1280px)/2)); /* Left and right edge of the home page. 24px on phones */
+ --gap-sec:clamp(150px,15vw,216px); /* Above each part of the home page. 128px on phones */
+ --gap-y:clamp(60px,5.8vw,84px); /* Between rows of cards */
+ --gap-x:clamp(28px,3vw,44px); /* Between cards */
+ --gap-cap:18px; /* From a card to its name. 14px on phones */
  --s-1:4px;
  --s-2:8px;
  --s-3:12px;
@@ -58,4 +61,4 @@
  --spb:linear(0.000,0.039,0.134,0.258,0.393,0.524,0.644,0.748,0.833,0.901,0.952,0.989,1.013,1.028,1.036,1.038,1.037,1.034,1.029,1.024,1.019,1.014,1.010,1.007,1.004,1.002,1.001,1.000,0.999,0.999,0.999,0.999,0.999,0.999,0.999,0.999,1.000,1.000,1.000,1.000,1.000); /* Spring with a little bounce. For things you press */
  --ease:cubic-bezier(.22,1,.36,1); /* For anything a spring can’t do */
 }
-@media (max-width:760px){:root{--pad:18px}}
+@media (max-width:760px){:root{--pad:18px;--edge:24px;--gap-sec:128px;--gap-y:60px;--gap-x:20px;--gap-cap:14px}}

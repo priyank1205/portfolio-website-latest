@@ -849,10 +849,10 @@ const o=gp>-40;if(o!==off){off=o;ml.classList.toggle('off',o)}
 const nr=gp>-H;if(nr!==near){near=nr;$('#under').classList.toggle('near',nr)}
 up=lift(gp,H);const k=y>BT;if(k!==stuck){stuck=k;bar.classList.toggle('dn',k)}
 if(gp>0!==low){low=!low;root.style.background=low?ground:'';document.body.style.setProperty('background',low?ground:'','important')}};
-const measure=()=>{H=innerHeight;BT=$('.hero').getBoundingClientRect().bottom+scrollY-1;{const t=$('.tabs');bar.style.setProperty('--tx',innerWidth>760?Math.max(0,(bar.clientWidth-t.offsetWidth)/2-t.offsetLeft)+'px':'0px')}SB=sh.offsetTop+sh.offsetHeight;at=tb.map(a=>$(a.getAttribute('href')).getBoundingClientRect().top+scrollY);glide();move()};
+const measure=()=>{H=innerHeight;BT=$('.hero').getBoundingClientRect().bottom+scrollY-1;{const t=$('.tabs');bar.style.setProperty('--tx',innerWidth>760?Math.max(0,(bar.clientWidth-t.offsetWidth)/2-t.offsetLeft)+'px':'0px')}SB=sh.offsetTop+sh.offsetHeight;at=tb.map(a=>{const s=$(a.getAttribute('href'));return($('.h2',s)||s).getBoundingClientRect().top+scrollY});glide();move()};
 new ResizeObserver(measure).observe(sh);addEventListener('resize',measure);addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(move)},{passive:true});
 document.fonts.ready.then(glide);
-tb.forEach((a,i)=>a.onclick=e=>{e.preventDefault();scrollTo({top:i?at[i]-(i===1?-34:-20):$('.bar').offsetTop})});
+tb.forEach((a,i)=>a.onclick=e=>{e.preventDefault();scrollTo({top:i?at[i]-96:$('.bar').offsetTop})});
 if(location.hash==='#contact')scrollTo({top:document.body.scrollHeight,behavior:'instant'});
 Q.start();
 Q.page.then(()=>idle(rest));

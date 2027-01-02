@@ -4,6 +4,8 @@
 .th .ti:nth-child(-n+2){grid-column:span 3}
 .th .t{aspect-ratio:1/1.02}
 .th .ti:nth-child(-n+2) .t{aspect-ratio:4/3}
+/* smaller on the card than it could be, so each one has room around it. The first two are scenes and fill theirs */
+.th .ti:nth-child(n+3) .o{width:86%}
 .th .ob{display:block;position:relative}
 .th .ob img,.th .ob canvas{display:block;width:100%;height:auto}
 .th .pp{mix-blend-mode:multiply}
@@ -18,7 +20,7 @@
 .ob-etymo{width:59%;--rr:4%}
 .ob-body{width:63%;--rr:5% / 4.3%}
 .ob-tank{width:78%;--rr:5% / 6%}
-.th .tc{display:block;margin-top:11px;line-height:1.42}
+.th .tc{display:block;margin-top:var(--gap-cap);line-height:1.42}
 .th .tc b{font-weight:inherit;display:block}
 .th .tc .s{display:block;text-wrap:pretty}
 .th .go{display:inline-block;width:9px;height:9px;margin-left:6px;opacity:0;translate:-4px 4px;transition:opacity var(--d-1),translate .45s var(--sp)}
@@ -38,11 +40,11 @@
 .ob-energy,.ob-tank{width:66%}
 }
 @media (max-width:760px){
-.th{grid-template-columns:1fr 1fr;gap:24px 10px}
+.th{grid-template-columns:1fr 1fr;gap:44px var(--gap-x)}
 .th .t{border-radius:15px;aspect-ratio:1/1.06}
 .th .ti:nth-child(-n+2) .t{aspect-ratio:4/3;border-radius:var(--r-card)}
-.th .ti{grid-column:auto}.th .ti:nth-child(-n+2){grid-column:span 2}.th .ti:nth-child(-n+2) .ob{width:100%}
-.th .tc{font-size:var(--t-note);margin-top:9px}
+.th .ti{grid-column:auto}.th .ti:nth-child(-n+2){grid-column:span 2}.th .ti:nth-child(-n+2) .ob{width:100%}.th .ti:nth-child(n+3) .o{width:100%}
+.th .tc{font-size:var(--t-note)}
 .th .cd0{--rr:9px}
 .th .ob-port{--rr:8.8%/7.4%}
 }

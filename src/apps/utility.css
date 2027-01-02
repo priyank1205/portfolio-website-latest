@@ -3,7 +3,7 @@
 .utility-study .hd img{width:76px;height:76px;margin:-7px 0 -7px -7px}
 .st .utility-study .dek{margin-top:3px}
 .cs.utility-study .pl{height:auto;min-height:0;aspect-ratio:auto;padding:clamp(36px,5.6vw,72px) 6%;gap:5%;container-type:inline-size}
-.cs.utility-study .pl.lead{margin-top:var(--gap-y);height:auto;aspect-ratio:auto}
+.cs.utility-study .pl.lead{margin-top:32px;height:auto;aspect-ratio:auto}
 .cs.utility-study .pl img{width:100%;height:auto;border-radius:4.75% / 4%;box-shadow:var(--sh-panel);cursor:zoom-in}
 .cs.utility-study .pl button{display:block;width:min(46%,412px);cursor:zoom-in;border-radius:4.75% / 4%}
 .cs.utility-study .lead button{width:min(64%,464px)}
